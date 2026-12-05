@@ -165,7 +165,8 @@ p { margin: 0; }
 /* ================================================================ HERO ==
    Back to front: cyclorama, battens, floor, beam, subject, darkness,
    curtain, front-of-house spot, proscenium, the house. JS writes --o (tabs
-   open), --l (stage lit) and --p (act progress) on the stage.              */
+   open), --l (stage lit) and --p (act progress) on the stage.
+   Movement is kept small on purpose: the planes drift, they don't fly.     */
 .hero { position: relative; z-index: 2; }
 .hero__stage { height: 100vh; height: 100svh; overflow: clip; isolation: isolate; }
 .hp { position: absolute; inset: 0; pointer-events: none; }
@@ -175,16 +176,16 @@ p { margin: 0; }
     radial-gradient(70% 55% at 50% 102%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 72%),
     radial-gradient(55% 45% at 50% 32%, rgb(27 24 32 / 0.6), transparent 75%),
     linear-gradient(to bottom, rgb(11 10 13 / 0.35), #0b0a0d 72%);
-  transform: translate3d(0, calc(var(--p, 0) * -4vh), 0) scale(calc(1.08 - var(--p, 0) * 0.06));
+  transform: translate3d(0, calc(var(--p, 0) * -2vh), 0) scale(calc(1.04 - var(--p, 0) * 0.03));
 }
 .hp--battens {
   inset: 0 0 auto 0; width: 100%; height: 30vh;
   fill: #141217; stroke: #2a2630; stroke-width: 3;
-  transform: translate3d(0, calc(var(--p, 0) * -9vh), 0);
+  transform: translate3d(0, calc(var(--p, 0) * -4.5vh), 0);
 }
 .hp--battens .pipe { stroke: #2d2934; stroke-width: 6; fill: none; }
 
-.hp--floor { top: 63%; transform: translate3d(0, calc(var(--p, 0) * -3vh), 0); }
+.hp--floor { top: 63%; transform: translate3d(0, calc(var(--p, 0) * -1.5vh), 0); }
 .floor__boards {
   position: absolute; inset: 0 -40% -20% -40%;
   background:
@@ -213,7 +214,7 @@ p { margin: 0; }
   width: min(38vh, 34vw); aspect-ratio: 1;
   margin: 0;
   translate: -50% -50%;
-  transform: translate3d(0, calc(var(--p, 0) * -6vh), 0) scale(calc(0.94 + var(--l, 0) * 0.06));
+  transform: translate3d(0, calc(var(--p, 0) * -3vh), 0) scale(calc(0.97 + var(--l, 0) * 0.03));
   pointer-events: none;
 }
 .subject__iris {
@@ -257,8 +258,8 @@ p { margin: 0; }
     linear-gradient(to bottom, rgb(0 0 0 / 0.6), transparent 24%, transparent 76%, rgb(0 0 0 / 0.65)),
     repeating-linear-gradient(90deg, var(--velvet-a) 0, var(--velvet-b) 1.3rem, var(--velvet-c) 2.1rem, var(--velvet-b) 3rem, var(--velvet-a) 4.3rem);
 }
-.curtain--l { left: 0; transform-origin: 0 50%; transform: translate3d(calc(var(--o, 0) * -101%), 0, 0) scaleX(calc(1 - var(--o, 0) * 0.25)); box-shadow: inset -18px 0 22px -8px rgb(0 0 0 / 0.6); }
-.curtain--r { right: 0; transform-origin: 100% 50%; transform: translate3d(calc(var(--o, 0) * 101%), 0, 0) scaleX(calc(1 - var(--o, 0) * 0.25)); box-shadow: inset 18px 0 22px -8px rgb(0 0 0 / 0.6); }
+.curtain--l { left: 0; transform-origin: 0 50%; transform: translate3d(calc(var(--o, 0) * -101%), 0, 0) scaleX(calc(1 - var(--o, 0) * 0.12)); box-shadow: inset -18px 0 22px -8px rgb(0 0 0 / 0.6); }
+.curtain--r { right: 0; transform-origin: 100% 50%; transform: translate3d(calc(var(--o, 0) * 101%), 0, 0) scaleX(calc(1 - var(--o, 0) * 0.12)); box-shadow: inset 18px 0 22px -8px rgb(0 0 0 / 0.6); }
 
 .hp--foh {
   background:
@@ -268,7 +269,7 @@ p { margin: 0; }
   opacity: calc(1 - var(--o, 0));
 }
 
-.hp--pros { transform: scale(calc(1 + var(--p, 0) * 0.12)); transform-origin: 50% 40%; }
+.hp--pros { transform: scale(calc(1 + var(--p, 0) * 0.05)); transform-origin: 50% 40%; }
 .pros__valance {
   position: absolute; inset: 0 0 auto 0; height: 11vh;
   background:
@@ -281,7 +282,7 @@ p { margin: 0; }
 .pros__leg--l { left: 0; box-shadow: 8px 0 20px -6px rgb(0 0 0 / 0.7); }
 .pros__leg--r { right: 0; box-shadow: -8px 0 20px -6px rgb(0 0 0 / 0.7); }
 
-.hp--seats { inset: auto 0 0 0; width: 100%; height: 21vh; transform: translate3d(0, calc(var(--p, 0) * 30vh), 0); }
+.hp--seats { inset: auto 0 0 0; width: 100%; height: 21vh; transform: translate3d(0, calc(var(--p, 0) * 16vh), 0); }
 .seats__back { fill: #151217; stroke: color-mix(in oklab, var(--accent-2) 40%, transparent); stroke-width: 2; stroke-opacity: calc(1 - var(--o, 0)); }
 .seats__front { fill: #09080a; }
 
@@ -781,3 +782,8 @@ body[data-pace="cue"] .credit__inner::before { transition-duration: 120ms; }
   .slate.is-clap :is(.slate__stick, .slate__board, .slate__take) { animation: none; }
   .modal__dialog { transform: none; }
 }
+
+/* The hero planes move on every scroll frame: keep them on their own layers */
+.hero:not(.hero--static) .hp--cyc, .hero:not(.hero--static) .hp--battens, .hero:not(.hero--static) .hp--subject,
+.hero:not(.hero--static) .curtain, .hero:not(.hero--static) .hp--pros, .hero:not(.hero--static) .hp--seats,
+.hero:not(.hero--static) .hero__name { will-change: transform; }

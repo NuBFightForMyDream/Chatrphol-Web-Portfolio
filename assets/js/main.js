@@ -989,10 +989,17 @@
     let dirty = true;
     measure();
     addEventListener('resize', () => requestAnimationFrame(() => { measure(); dirty = true; }));
-    const loop = () => {
+    // A softer curve than ease(): starts and lands with no visible kick
+    const soft = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10));
+    let last = performance.now();
+    const loop = (now) => {
+      // Time-based easing, so it glides the same on 60Hz and 120Hz screens.
+      // Scrolling fast catches up quicker, but never jumps.
+      const dt = Math.min(64, Math.max(0, now - last));
+      last = now;
+      const k = 1 - Math.exp(-dt / (state.pace.fast ? 90 : 170));
       const p = act ? act.p : 0;
-      const target = { o: ease((p - 0.04) / 0.5), l: ease((p - 0.2) / 0.42), n: ease((p - 0.16) / 0.4), p };
-      const k = state.pace.fast ? 1 : 0.16;
+      const target = { o: soft((p - 0.04) / 0.5), l: soft((p - 0.2) / 0.42), n: soft((p - 0.16) / 0.4), p };
       for (const key in target) {
         const d = target[key] - cur[key];
         if (Math.abs(d) < 0.0004) cur[key] = target[key];
