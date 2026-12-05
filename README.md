@@ -78,6 +78,18 @@ Other things:
       featured: false                   # projects: wide card + Featured label
 ```
 
+**Multi-line description.** Put `|` after `description:` and indent the lines below it. A new line stays a new line, a blank line starts a new paragraph, and lines starting with `-` become bullets. Works in Projects, Experiences and Activities, and in the detail view. Project cards show a two-line preview; the full text opens in the detail view.
+
+```yaml
+      description: |
+        Built the data pipeline for the club's AI projects.
+        Deployed it on Docker.
+
+        What I did:
+        - Cleaned and merged 3 datasets
+        - Trained and evaluated the model
+```
+
 Any field can be left out. `activities.categories` sets filter buttons that always show, even when empty.
 
 **Stats.** `github: contributions` or `github: repos` pulls live numbers from the GitHub link in `socials`. `number` is the fallback if the API is down or rate-limited.

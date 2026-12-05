@@ -48,14 +48,44 @@
   const isExternal = (u) => /^https?:/i.test(u);
   const targetAttr = (u) => (isExternal(u) ? ' target="_blank" rel="noopener"' : '');
 
-  /** Multi-paragraph text: a blank line starts a new paragraph */
+  /**
+   * Multi-line text (write it with  |  in content.yml):
+   *   a new line stays a new line, a blank line starts a new paragraph,
+   *   and lines starting with  -  or  •  become a bullet list
+   */
+  const BULLET = /^[-•*]\s+/;
   const paragraphs = (t) =>
     str(t)
       .split(/\n\s*\n/)
-      .map((p) => p.trim())
-      .filter(Boolean)
-      .map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`)
+      .map((block) => block.split('\n').map((l) => l.trim()).filter(Boolean))
+      .filter((lines) => lines.length)
+      .map((lines) => {
+        // Group the lines into runs: plain lines → <p> with line breaks, bullet lines → <ul>
+        const runs = [];
+        lines.forEach((l) => {
+          const bullet = BULLET.test(l);
+          const last = runs[runs.length - 1];
+          if (last && last.bullet === bullet) last.lines.push(l);
+          else runs.push({ bullet, lines: [l] });
+        });
+        return runs
+          .map((r) =>
+            r.bullet
+              ? `<ul class="bullets">${r.lines.map((l) => `<li>${esc(l.replace(BULLET, ''))}</li>`).join('')}</ul>`
+              : `<p>${r.lines.map(esc).join('<br>')}</p>`
+          )
+          .join('');
+      })
       .join('');
+
+  /** Short preview of the same text (project cards): new lines become line breaks */
+  const lines = (t) =>
+    str(t)
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map(esc)
+      .join('<br>');
 
   /* Split text into characters correctly, including Thai (vowels and tone marks stay attached) */
   const hasSeg = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function';
@@ -532,7 +562,7 @@
           <p class="meta">${p.featured ? `<span class="flag">${esc(L('featured', 'Featured'))}</span>` : ''}<span>${esc(p.category)}</span><span>${esc(p.year)}</span></p>
           <h3 class="rep__title">${esc(p.title)}</h3>
           ${teamHTML(p)}
-          ${p.description ? `<p class="rep__desc">${esc(p.description)}</p>` : ''}
+          ${p.description ? `<p class="rep__desc">${lines(p.description)}</p>` : ''}
           ${tagsHTML(p)}
           <span class="rep__open">${esc(L('open_project', 'View'))} ${ICON.arrow}</span>
         </div>
@@ -561,7 +591,7 @@
           <div class="row__main">
             <h3 class="row__title">${esc(p.title)}</h3>
             ${teamHTML(p)}
-            ${p.description ? `<p class="row__desc">${esc(p.description)}</p>` : ''}
+            ${p.description ? `<div class="row__desc">${paragraphs(p.description)}</div>` : ''}
             ${tagsHTML(p)}
           </div>
           <p class="row__cat">${esc(p.category)}</p>
@@ -591,7 +621,7 @@
           <div class="credit__main">
             <h3 class="credit__title">${esc(p.title)}</h3>
             ${teamHTML(p)}
-            ${p.description ? `<p class="credit__desc">${esc(p.description)}</p>` : ''}
+            ${p.description ? `<div class="credit__desc">${paragraphs(p.description)}</div>` : ''}
             ${tagsHTML(p)}
           </div>
           <p class="credit__cat">${esc(p.category)}</p>
