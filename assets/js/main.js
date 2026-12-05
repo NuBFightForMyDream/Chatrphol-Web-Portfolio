@@ -272,10 +272,22 @@
     return `<div class="cover cover--${tone}" aria-hidden="true"><span class="cover__title">${esc(title)}</span>${year ? `<span class="cover__year">${esc(year)}</span>` : ''}</div>`;
   }
 
-  function mediaHTML(p) {
+  /**
+   * Fast images: the page loads light WebP copies from images/thumbs/
+   * (sm = lists and cards, lg = detail view), made by tools/make-thumbs.sh.
+   * When a copy is missing, the original file loads instead.
+   */
+  const thumbOf = (src, size) => {
+    const m = src.match(/^images\/(?!thumbs\/)(.+)\.(png|jpe?g|webp)$/i);
+    return m ? `images/thumbs/${size}/${m[1]}.webp` : '';
+  };
+  const fast = (src, size = 'sm') => thumbOf(src, size) || src;
+  const fullAttr = (src, size = 'sm') => (thumbOf(src, size) ? ` data-full="${esc(src)}"` : '');
+
+  function mediaHTML(p, size = 'sm') {
     const img = link(p.image);
     return img
-      ? `<img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" decoding="async" data-fallback>${coverHTML(p.title, p.year)}`
+      ? `<img src="${esc(fast(img, size))}"${fullAttr(img, size)} alt="${esc(p.title)}" loading="lazy" decoding="async" data-fallback>${coverHTML(p.title, p.year)}`
       : coverHTML(p.title, p.year);
   }
 
@@ -335,7 +347,7 @@
     </div>
     <div class="hp hp--beam" aria-hidden="true"></div>
     <figure class="hp hp--subject">
-      <div class="subject__iris">${photo ? `<img src="${esc(photo)}" alt="${esc(name)}">` : `<span class="subject__initial">${esc(firstGlyph(name))}</span>`}</div>
+      <div class="subject__iris">${photo ? `<img src="${esc(fast(photo))}"${fullAttr(photo)} alt="${esc(name)}" fetchpriority="high" decoding="async" data-fallback>` : `<span class="subject__initial">${esc(firstGlyph(name))}</span>`}</div>
       <span class="subject__mark" aria-hidden="true"></span>
       ${chips.length ? `<ul class="tape" aria-label="Highlights">${chips.map((c, i) => `<li style="--i:${i}">${esc(c)}</li>`).join('')}</ul>` : ''}
     </figure>
@@ -393,7 +405,7 @@
     ${str(a.title) ? `<h2 class="scene__title about__title" data-sc-in>${esc(a.title)}</h2>` : ''}
     ${text ? `<div class="about__text" data-sc-in>${text}</div>` : ''}
     <aside class="billing" data-sc-in>
-      ${photo ? `<figure class="billing__shot"><img src="${esc(photo)}" alt="${esc(name)}" loading="lazy" decoding="async"></figure>` : ''}
+      ${photo ? `<figure class="billing__shot"><img src="${esc(fast(photo))}"${fullAttr(photo)} alt="${esc(name)}" loading="lazy" decoding="async" data-fallback></figure>` : ''}
       ${name ? `<p class="billing__name">${esc(name)}</p>` : ''}
       ${roles.length ? `<ul class="billing__roles">${roles.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
       ${loc || email ? `<p class="billing__meta">${loc ? `<span>${ICON.pin}${esc(loc)}</span>` : ''}${email ? `<a href="${esc(link(email))}">${ICON.mail}${esc(email)}</a>` : ''}</p>` : ''}
@@ -633,7 +645,7 @@
     const slides = items
       .map((p, i) => {
         const img = link(p.image);
-        return `<div class="window__slide" data-i="${i}">${img ? `<img data-src="${esc(img)}" alt="" decoding="async" data-fallback>` : ''}${coverHTML(p.title, p.year)}</div>`;
+        return `<div class="window__slide" data-i="${i}">${img ? `<img data-src="${esc(fast(img))}"${fullAttr(img)} alt="" decoding="async" data-fallback>` : ''}${coverHTML(p.title, p.year)}</div>`;
       })
       .join('');
     return `
@@ -783,10 +795,42 @@
       const cover = img.nextElementSibling;
       if (cover && cover.classList.contains('cover')) cover.remove();
     };
+    const fail = () => {
+      const full = img.dataset.full;
+      if (full && img.getAttribute('src') !== full) {
+        img.src = full; // no light copy yet → load the original
+        return;
+      }
+      img.remove(); // broken link → the generated cover shows instead
+    };
     if (!img.getAttribute('src')) return;
-    if (img.complete) return img.naturalWidth > 0 ? done() : img.remove();
-    img.addEventListener('load', done, { once: true });
-    img.addEventListener('error', () => img.remove(), { once: true });
+    if (img.complete) {
+      if (img.naturalWidth > 0) return done();
+      fail();
+    }
+    img.addEventListener('load', done);
+    img.addEventListener('error', fail);
+  }
+
+  /**
+   * Once the page has loaded, fetch every list picture in the background
+   * (they are small), so photos are already there when you scroll to them
+   */
+  function preloadImages() {
+    const urls = new Set();
+    $$('img[data-fallback]').forEach((img) => {
+      const u = img.getAttribute('src') || img.dataset.src;
+      if (u) urls.add(u);
+    });
+    const go = () =>
+      urls.forEach((u) => {
+        const im = new Image();
+        im.decoding = 'async';
+        im.src = u;
+      });
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+    if (doc.readyState === 'complete') idle(go);
+    else addEventListener('load', () => idle(go), { once: true });
   }
 
   /* ------------------------------------------------------------------------
@@ -1450,7 +1494,7 @@
       const yt = youtubeId(p.video);
       const videoLink = !yt ? link(p.video) : '';
       content.innerHTML = `
-        <div class="modal__media">${mediaHTML(p)}</div>
+        <div class="modal__media">${mediaHTML(p, 'lg')}</div>
         <div class="modal__body">
           <p class="meta"><span>${esc(p.category)}</span><span>${esc(p.year)}</span></p>
           <h2 class="modal__title" id="modal-title">${esc(p.title)}</h2>
@@ -1458,7 +1502,7 @@
           <div class="modal__text">${paragraphs(p.details || p.description)}</div>
           ${tagsHTML(p)}
           ${yt ? `<div class="modal__video"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="${esc(p.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : ''}
-          ${p.gallery.length ? `<div class="modal__gallery">${p.gallery.map((g) => `<img src="${esc(g)}" alt="${esc(p.title)}" loading="lazy">`).join('')}</div>` : ''}
+          ${p.gallery.length ? `<div class="modal__gallery">${p.gallery.map((g) => `<img src="${esc(fast(g, 'lg'))}"${fullAttr(g, 'lg')} alt="${esc(p.title)}" loading="lazy" decoding="async" data-fallback>`).join('')}</div>` : ''}
           ${p.link || videoLink ? `<div class="modal__actions">
               ${p.link ? `<a class="btn btn--primary" href="${esc(p.link)}"${targetAttr(p.link)}>${esc(p.link_text || L('visit_project', 'View live project'))} ${ICON.out}</a>` : ''}
               ${videoLink ? `<a class="btn btn--ghost" href="${esc(videoLink)}"${targetAttr(videoLink)}>${esc(L('watch_video', 'Watch video'))} ${ICON.out}</a>` : ''}
@@ -1541,6 +1585,7 @@
     initSlate();
     initFilters();
     initModal();
+    preloadImages();
 
     body.classList.remove('is-loading');
     await nextFrame();

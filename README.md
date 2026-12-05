@@ -9,6 +9,8 @@ All the text on the site lives in **`content.yml`**: profile, projects, activiti
 ```
 ├── content.yml            ← edit this (all site text)
 ├── images/                ← profile, project, activity and experience photos
+│   └── thumbs/            ← light WebP copies the page actually loads (made by tools/make-thumbs.sh)
+├── tools/make-thumbs.sh   ← run after adding photos
 ├── assets/icons/skills/   ← skill logos (.svg)
 ├── .pages.yml             ← Pages CMS form config (optional)
 ├── index.html             ┐
@@ -107,7 +109,14 @@ contact:
 
 **Colours.** The two colours act as stage-light gels. `accent` is the interface colour (buttons, menu, numbers). `accent2` is used only as light (spotlight, house lights, stars).
 
-**Images.** Upload to `images/` and reference them as `images/name.jpg`. Use English names with no spaces, and keep files under about 500KB. Phone photos are several MB.
+**Images.** Upload to `images/` and reference them as `images/name.jpg`, using English names with no spaces. The page doesn't load these originals directly. It loads light WebP copies from `images/thumbs/` (960px for lists, 1600px for the detail view), which is what keeps it fast. After adding photos, run once and commit the new files:
+
+```bash
+brew install webp        # first time only
+./tools/make-thumbs.sh
+```
+
+If you forget, the site still works: it falls back to the original file, just slower.
 
 **Hiding a section.** Empty its `items` and it disappears from the page and the menu.
 
