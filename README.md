@@ -1,10 +1,88 @@
 # 🎭 Chatrphol's Web Portfolio
 
+**Hi, I'm Chatrphol (Nine).** Junior Computer Engineering student at Chulalongkorn University, transferred from Electrical Engineering. Bangkok, Thailand. Looking for an internship.
+
+**Live:** https://nubfightformydream.github.io/Chatrphol-Web-Portfolio/
+
+`Computer Engineering Student 💻` `Electrical Engineering Student ⚡️` `Tech Enthusiast 🧑🏼‍💻` `Problem Solver 🧠` `Stage Crew 🎭`
+
+> The sections below are a snapshot of [`content.yml`](content.yml), which is what the site actually reads. When you update the site, update this summary too.
+
+## 🙋 About me
+
+I'm passionate about learning new skills. My life is always on hard mode, which is why I have to fight for my dream.
+
+I'm aiming for Tech Consultant roles, where tech skills get applied to real-world problems. The topics I'm into are **Data Science & Machine Learning**, **AI** and **Quantum Computing**. Outside tech: Drama Arts 🎭, Environmental Sciences 🌱 and cooking reality shows 📽️.
+
+## 🎓 Education
+
+| Period | Programme | Where | GPAX |
+|---|---|---|---|
+| Jan 2026 – Present | Computer Engineering (Junior) 💻 | Chulalongkorn University | Expected 2.75 |
+| Aug 2024 – Dec 2025 | Electrical Engineering ⚡️ | Chulalongkorn University | 2.88 |
+| 2021 – 2024 | Arts-Mathematics | Triam Udom Suksa School | 3.30 |
+
+## 🛠️ Skills & tools
+
+**Focus:** Data Science · Machine Learning · Prompt Engineering · Critical Thinking
+
+**Languages:** Python · SQL · R · C++ · Java · MATLAB · HTML/CSS/JavaScript
+
+**Tools:** VS Code · GitHub · Claude · Docker · Figma · Fusion 360
+
+## 💼 Projects
+
+| Project | What it is | When | Stack |
+|---|---|---|---|
+| [Predicting Water Turbidity with TSS](https://github.com/NuBFightForMyDream/2107541_MLEnvi_Project_PredictingWaterTurbidityWithTSS) | Coursework. Ensemble models (XGBoost, Random Forest) compared with Linear Regression and MLP to predict turbidity from TSS, plus a web visualiser | Oct – Nov 2026 | Python, scikit-learn |
+| [Bangkok Sustainability: Green Space & PM2.5](https://github.com/NuBFightForMyDream/2107540_DataSciEnvi_Project_BangkokSustainability) | Coursework. Loaded data into SQLite, cleaned and analysed it, visualised environmental insights | Nov 2026 | Python, SQL |
+| [Optimizing Data Center Cooling with AI Agents](https://github.com/NuBFightForMyDream/2110582_AI_and_Its_Applications_CEDT) | Coursework, in progress | Sep – Dec 2026 | Python, AI agents, ML |
+| [PotionMixie](https://github.com/NuBFightForMyDream/2110215_ProgMeth_FinalProject_PotionMixie) | Coursework. 2D interactive game built on Java OOP with a JavaFX GUI | May 2026 | Java, JavaFX |
+| [Intania Department Selection 2025](https://github.com/NuBFightForMyDream/Intania_Department_Calculator_2025) | Personal. Streamlit app that estimates the chance of getting your chosen engineering department. 1,500+ views | Mar 2025 | Python, Pandas, Streamlit |
+| Self Project 1 (Deep Learning) | Personal, in progress | Dec 2026 – Jan 2027 | Python, PyTorch |
+| Self Project 2 (RAG/LLM) | Personal, in progress | Dec 2026 – Feb 2027 | Python, LangChain, PostgreSQL |
+
+## 🧑‍💼 Experience
+
+| Role | When | What I do |
+|---|---|---|
+| Technology Team, CU Blockchain Society | Nov 2026 – Present | Build AI-powered applications and data pipelines for club projects |
+| Intania Stage Play Club | Nov 2026 – Present | Lighting setup, props and backstage coordination |
+| Teaching Assistant, Dept. of Computer Engineering | Aug 2025 – Jul 2026 | Answered questions, graded work and helped students with code in 2110101 Comp Prog, 2110211 Comp Eng Ess and 2190101 ISE Comp Prog |
+| TU Robot Club | May 2024 – May 2026 | Learned Arduino basics and taught some of them to club members |
+
+## 🏕️ Activities
+
+**Competitions**
+- **CUBS Hackathon 2024**, Technical Team: Real x Chain, a blockchain real-estate platform concept with a business model and pitch deck
+- **AIEI Hackathon 2025**, Participation Award: a LINE OA chatbot concept to speed up hospital queues ([repo](https://github.com/NuBFightForMyDream/AIEI-Hackathon))
+- **AIHack Financial 2025**, Participation Award: debtor prediction with a scikit-learn Random Forest
+- In progress: Chula LegalTech Year 8, AIHack Financial 2026, GCI Data Science & Machine Learning 2026
+
+**Extracurricular**
+- **SGCU68**, Wellness Practitioner (Jul 2025 – Apr 2026): wellness policy and graphics for the SGCU page
+- **Spanisit68 Student Council**, Secretary of Statistics Affairs (Jul 2025 – Apr 2026): administration, paperwork and data cleaning in Google Sheets and Colab
+- **CUEE Camp III Website**, Front-End Developer (Oct 2025 – Jan 2026): static site that helps high-school students find their Electrical Engineering track ([repo](https://github.com/NuBFightForMyDream/CUEE_Camp_III_Website))
+
+**Volunteering**
+- **Hello CP53** (Jul 2026), Activity Affairs: recreational activities for incoming CP freshmen
+- **CU Freshmen Fest 2025 & RubPuenKaoMai 2026**: vinyl banners, name badges and walkie-talkie management
+- **Intania Open House 2025 Expo**, Registration Affairs: cleaned registration data and advised visitors on choosing a department
+- **Larngear 24th & 25th Camp**, Academic Affairs: planned the workshop schedule two years running
+- **Nitadesilp 2023 Stage Play (Patsak the Musical)**: stage crew, props and scene changes
+- **Triam Udom Public Relations Organization**: technical production for Teacher Farewell 2023
+
+## 📬 Contact
+
+[GitHub](https://github.com/NuBFightForMyDream) · [LinkedIn](https://www.linkedin.com/in/chatrphol-ovanonchai/) · [Instagram](https://instagram.com/noobie.c) · [LINE](https://line.me/ti/p/29ihsBL0gK) · chatrphol.nine@gmail.com
+
+---
+
+# How this site works
+
 A one-page portfolio styled as a stage play. It opens on a closed curtain with my name on it. Scrolling opens the curtain, and every section after that is a "scene" with its own stage lighting.
 
 All the text on the site lives in **`content.yml`**: profile, projects, activities, experiences, education, skills, colours and button labels. Edit that file and the site updates. No code needed.
-
-**Live:** https://nubfightformydream.github.io/Chatrphol-Web-Portfolio/
 
 ```
 ├── content.yml            ← edit this (all site text)
@@ -20,23 +98,23 @@ All the text on the site lives in **`content.yml`**: profile, projects, activiti
 
 ---
 
-## Publishing
+### Publishing
 
-GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / `(root)`**. Any commit to `main` goes live in about a minute.
+GitHub Pages: **Settings → Pages → Deploy from a branch → `master` / `(root)`**. Any commit to `master` goes live in about a minute.
 
 If the site still shows the old version, hard refresh with **Cmd + Shift + R**.
 
 ---
 
-## Editing
+### Editing
 
 - **On GitHub:** open `content.yml` → ✏️ → edit → **Commit changes**
-- **Pages CMS (form view):** https://app.pagescms.org → repo `Chatrphol-Web-Portfolio`, branch `main`. Saving through it may strip the `#` comments from `content.yml`. That doesn't affect the site.
+- **Pages CMS (form view):** https://app.pagescms.org → repo `Chatrphol-Web-Portfolio`, branch `master`. Saving through it may strip the `#` comments from `content.yml`. That doesn't affect the site.
 - **Locally:** opening `index.html` directly won't work, because the browser blocks reading `content.yml` from disk. Run `python3 -m http.server 8000` and open http://localhost:8000, or use VS Code Live Server.
 
 Every line in `content.yml` has a `#` comment saying where it appears. If the YAML breaks, the site shows the line number and how to fix it.
 
-### Where each part of `content.yml` shows up
+#### Where each part of `content.yml` shows up
 
 The file order is not the page order. This table follows the page.
 
@@ -44,7 +122,7 @@ The file order is not the page order. This table follows the page.
 |---|---|---|
 | 1 | Hero: curtain, name, typed roles, buttons → curtain opens on my photo in a spotlight, intro, socials, highlight tape | `profile`, `socials`, `skills.highlights` |
 | 2 | About: text, black and white playbill headshot, stat counters | `about` |
-| 3 | Education: held frame, one period at a time | `education` |
+| 3 | Education: held frame, one period at a time, with GPAX if set | `education` |
 | 4 | Skills: clapperboard, one take per tool, with logos | `skills` |
 | 5 | Experiences: rows, click for details | `experiences` |
 | 6 | Projects: held frame, cards travel sideways, filters | `projects` |
@@ -60,7 +138,7 @@ Other things:
 | Button and label text (View my work, Let's talk, Scenes…) | `labels` |
 | Colours | `theme` |
 
-### Recipes
+#### Recipes
 
 **New project / activity / experience.** All three use the same fields. Copy a block into that section's `items:` and keep the indentation.
 
@@ -120,7 +198,7 @@ If you forget, the site still works: it falls back to the original file, just sl
 
 **Hiding a section.** Empty its `items` and it disappears from the page and the menu.
 
-### YAML rules
+#### YAML rules
 
 1. `#` starts a comment
 2. Don't delete keys or their `:`
@@ -130,7 +208,7 @@ If you forget, the site still works: it falls back to the original file, just sl
 
 ---
 
-## How the page behaves
+### How the page behaves
 
 | Part | Behaviour |
 |---|---|
