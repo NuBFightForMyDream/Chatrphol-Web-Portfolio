@@ -85,7 +85,7 @@ content:
             fields:
               - { name: title, label: ชื่อผลงาน, type: string, required: true }
               - { name: category, label: หมวด, type: string }
-              - { name: type, label: ประเภท (เช่น Coursework Project / Personal Project), type: string }
+              - { name: type, label: ประเภท (เช่น Coursework Project / Personal Project / Extracurricular Project), type: string }
               - { name: year, label: ปี, type: string }
               - { name: description, label: คำอธิบายสั้น, type: text }
               - { name: details, label: รายละเอียดเต็ม, type: text }
@@ -93,8 +93,9 @@ content:
               - { name: gallery, label: รูปเพิ่มเติม, type: image, list: true }
               - { name: video, label: ลิงก์ YouTube, type: string }
               - { name: link, label: ลิงก์ผลงาน, type: string }
+              - { name: activity, label: มาจากกิจกรรม (ชื่อให้ตรงกับ title ใน Activities), type: string }
               - { name: tags, label: แท็ก, type: string, list: true }
-              - { name: featured, label: การ์ดใหญ่พิเศษ, type: boolean }
+              - { name: featured, label: ผลงานเด่น (ดาว ★ + ป้าย Featured), type: boolean }
 
       - name: activities
         label: กิจกรรม
@@ -166,6 +167,8 @@ content:
               - { name: place, label: ที่ไหน, type: string }
               - { name: gpax, label: GPAX (เว้นว่าง = ไม่แสดง), type: string }
               - { name: detail, label: รายละเอียด, type: text }
+              - { name: link, label: ลิงก์ปุ่ม (URL หรือ #work = ไปที่ Projects / เว้นว่าง = ไม่มีปุ่ม), type: string }
+              - { name: link_text, label: คำบนปุ่ม (เว้นว่าง = View coursework), type: string }
 
       - name: contact
         label: ติดต่อ
@@ -197,3 +200,11 @@ content:
           - { name: download_resume, label: ปุ่มดาวน์โหลด Resume, type: string }
           - { name: back_to_top, label: ปุ่มกลับด้านบน, type: string }
           - { name: menu_button, label: ปุ่มเปิดรายการส่วนต่างๆ (มุมขวาล่าง), type: string }
+          - { name: gpax, label: ป้ายเกรดเฉลี่ย (Education), type: string }
+          - { name: view_coursework, label: ปุ่มดู coursework (Education), type: string }
+          - { name: meta_type, label: ชื่อช่องประเภทผลงาน ในการ์ด Projects, type: string }
+          - { name: meta_category, label: ชื่อช่องหมวด ในการ์ด Projects, type: string }
+          - { name: meta_when, label: ชื่อช่องช่วงเวลา ในการ์ด Projects, type: string }
+          - { name: meta_stack, label: ชื่อช่องเครื่องมือ ในการ์ด Projects, type: string }
+          - { name: meta_activity, label: ชื่อช่องกิจกรรมที่มา ในการ์ด Projects, type: string }
+          - { name: see_project, label: ปุ่มไปดูผลงาน บนตั๋ว Activities, type: string }

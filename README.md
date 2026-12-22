@@ -80,7 +80,7 @@ I'm aiming for Tech Consultant roles, where tech skills get applied to real-worl
 
 # How this site works
 
-A one-page portfolio styled as a stage manager's console. On the first visit a red curtain counts the page in and parts. Each section is a cue (Q01, Q02 …) in the prompt book.
+A one-page portfolio styled as a stage manager's console. On the first visit a red curtain counts the page in and parts. Each section is a cue (Q01, Q02 …) in the prompt book, and a strip of footlights comes up bulb by bulb between one section and the next.
 
 All the text on the site lives in **`content.yml`**: profile, projects, activities, experiences, education, skills, colours and button labels. Edit that file and the site updates. No code needed.
 
@@ -119,13 +119,14 @@ The file order is not the page order. This table follows the page.
 
 | Cue | On the page | Edit |
 |---|---|---|
+| Top bar | The name takes a bow on hover, a follow spot slides to the menu link you point at (or the section you're in), and a running-time line under the bar fills as you scroll, with one bulb per section that lights once you reach it | `profile.name`, each section's `menu`, `labels.nav_button` |
 | Hero | Greeting and name, intro, buttons, status light, the portrait (drawn up from 0s and 1s, hover to see it in digits) | `profile` |
 | Q01 Tools | A theatre marquee sign with the tool logos running through it, plus the focus chips | `skills` |
-| Q02 Projects | A cue stack: filter by year and type, step with prev / next, live project and GitHub buttons | `projects` |
-| Q03 Experiences | Scenes that open through a circle as you scroll, with round buttons to jump between them | `experiences` |
-| Q04 About | The paragraph lights up word by word, then the stats and socials | `about`, `socials` |
-| Q05 Education | A prompt book that types itself out | `education` |
-| Q06 Activities | The running order on the right; the stage on the left shows the photo and details of the one you're reading | `activities` |
+| Q02 About | The paragraph lights up word by word, then the stats and socials | `about`, `socials` |
+| Q03 Education | A prompt book that types itself out over a live circuit board (0s and 1s run along the traces). The chip in the middle carries the nickname in brackets in `profile.name` | `education`, `profile.name` |
+| Q04 Projects | A cue stack on a cue-light panel: green on the cue running now, red on the one standing by. Filter by year and topic, step with prev / next (the GO key flashes its cue light), live project and GitHub buttons. Each cover is flown in on wires and the lights come up on it, shown whole, never cropped. The card reads project types, topics, duration and tags (rename them in `labels.meta_*`). The tags are buttons: point at one to see which other cues use it, click to jump to the next. A project from an activity (`activity:` set to that activity's title) shows the activity as a ticket that jumps to it in Activities, and that ticket gets a "See the project" button back. The bottom line shows the cue on standby | `projects`, `labels` |
+| Q05 Experiences | Scenes cut like film: a clapperboard snaps shut and the shot cuts in. The scene card sits in a frame of bulbs: the scene number in outline behind it, the title decoding from 0s and 1s on each cut, the tags, and a reel that runs while the scene holds. Round buttons jump to a scene | `experiences` |
+| Q06 Activities | A stage on the left and the running order on the right as ticket stubs. Filter by type (the buttons follow the order of `activities.categories`), pick one from the photo strip or a ticket, step with prev / next, or press "play the show"; the curtain closes and opens on every change, and the ticket on stage has its stub torn and stamped. The team and roles show as tags | `activities` |
 | Q07 Curtain call | "Let's talk", the contact credits, email button, then the footer with footlights | `footer`, `profile.email`, `profile.resume`, `socials` |
 
 Other things:
@@ -171,6 +172,10 @@ A `link` that points at github.com shows as the GitHub button, so a project that
 
 Any field can be left out.
 
+The same works in Experiences (`description`), Activities (`details` or `description`) and Education (`detail: |`, where each line becomes its own `#` line in the prompt book). In `about.text` a blank line starts a new paragraph. A long line without `|` is joined back into one line, which is how YAML reads it.
+
+**Education link.** Add `link` to an entry for a button under it: a URL, or `#work` to jump to Projects. `link_text` sets its words (default `View coursework`).
+
 **Stats.** `github: contributions` or `github: repos` pulls live numbers from the GitHub link in `socials`. `number` is the fallback if the API is down or rate-limited.
 
 **Skills and logos.** `skills.items` can hold any number of tools, and duplicates show once. Logos are matched by name to `assets/icons/skills/<name>.svg`, lowercased with symbols removed: `Docker` → `docker.svg`, `C++` → `cplusplus.svg`, `Node.js` → `nodejs.svg`. `HTML/CSS/JavaScript` shows one logo per part. A missing file just means no logo. New ones come from [devicon.dev](https://devicon.dev) (the "original" full-colour SVGs) or [simpleicons.org](https://simpleicons.org).
@@ -204,9 +209,10 @@ If you forget, the site still works: it falls back to the original file, just sl
 |---|---|
 | Curtain | Only on the first visit in a browser session. Counts the page in, then parts |
 | Theme | The switch at the top right swaps dark and light, and remembers the choice |
-| Projects | On a wide screen the section holds still and scrolling calls the next cue. Filters, prev / next, clicks and the arrow keys work everywhere |
-| Experiences | On a wide screen each scene opens through a circle over the last. On phones each photo opens from a circle as it scrolls in |
-| Activities | On a wide screen the stage on the left follows the row you're reading. On phones each row shows its own photo and details |
+| Projects | On a wide screen the section holds still and scrolling calls the next cue, as long as the whole console fits the screen; on a shorter one it scrolls like the rest of the page. Filters, prev / next, clicks and the arrow keys work everywhere |
+| Education | The circuit board behind the prompt book runs while it's on screen; a pointer lights up the traces near it |
+| Experiences | On a wide screen the section holds still and scrolling cuts from scene to scene, each cut called on a clapperboard. On phones each scene is slated as it scrolls in |
+| Activities | The type filter narrows the strip, the list, prev / next and play to that type. On a wide screen the stage follows the row you're reading, until you pick one yourself (strip, list, prev / next) or press play. The show stops when you scroll on. On phones each row shows its own photo and details |
 | Reduced motion | Animations are off and every section reads as a normal page |
 
 Plain HTML/CSS/JS, no build step.

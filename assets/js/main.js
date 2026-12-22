@@ -2,8 +2,9 @@
    Chatrphol's portfolio: the console, on a stage
    Warm near-black, light grotesk heads with a serif-italic turn, a stage manager's
    cues for labels, and motion: a curtain that parts on the first visit, smooth
-   scroll, a portrait under a follow spot, a pinned cue stack of projects, a
-   word-by-word about, a prompt book that types, activities that take the stage.
+   scroll, a portrait called up out of 0s and 1s, a word-by-word about, a prompt
+   book that types over a live circuit board, a pinned cue stack of projects,
+   experience cut like film on a clapperboard, activities you can put on stage.
    Reads content.yml (the same file index.html reads). Edit content.yml, never this file.
    ========================================================================== */
 (() => {
@@ -161,6 +162,10 @@
     return [...new Set(ys)];
   }
   const isGitHub = (u) => /^https?:\/\/(www\.)?github\.com\//i.test(u);
+  const STAR = '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>';
+  const TICKET = '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h18v3.2a2.3 2.3 0 0 0 0 4.6v3.2H3v-3.2a2.3 2.3 0 0 0 0-4.6z"/><path d="M15 6.5v11" stroke-dasharray="1.6 2"/></svg>';
+  // a project and the activity it came from point at each other: matched by the activity's title
+  const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
   const GH = '<svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>';
 
   const normItems = (list) =>
@@ -179,12 +184,18 @@
         github: link(p.github || p.repo),
         years: yearsOf(p.year),
         link_text: str(p.link_text),
+        activity: arr(p.activity).map(plain).filter(Boolean),
         tags: arr(p.tags).map(plain).filter(Boolean),
         featured: truthy(p.featured),
       }))
       .filter((p) => p.title);
 
   const state = { data: {}, lenis: null };
+  // a long trip across the page: smooth where motion is on, straight there otherwise
+  const glide = (y, done) => {
+    if (state.lenis) state.lenis.scrollTo(Math.max(0, y), { duration: 1.3, onComplete: done });
+    else { scrollTo(0, Math.max(0, y)); done?.(); }
+  };
   const L = (k, f) => plain(obj(state.data.labels)[k]) || f;
 
   /* the zone for the clock: Bangkok when the location says so */
@@ -201,7 +212,12 @@
   function renderNav(sections, profile) {
     const name = plain(profile.name);
     const m = name.match(/^(.*?)\s*(\(.*\))$/);
-    $('#nav-mark').innerHTML = m ? `${esc(m[1])} <em>${esc(m[2])}</em>` : esc(name || 'Portfolio');
+    // each letter of the name takes a bow, one after another, when the pointer comes to it
+    let k = 0;
+    const bow = (t) => [...t].map((c) => (c === ' ' ? ' ' : `<span class="bow" style="--k:${k++}">${esc(c)}</span>`)).join('');
+    const mark = $('#nav-mark');
+    mark.setAttribute('aria-label', name || 'Portfolio');
+    mark.innerHTML = `<span aria-hidden="true">${m ? `${bow(m[1])} <em>${bow(m[2])}</em>` : bow(name || 'Portfolio')}</span>`;
     $('#nav-links').innerHTML = sections.map((s) => `<a href="#${s.id}">${esc(s.menu)}</a>`).join('');
     $('#nav-talk').textContent = L('nav_button', 'Let’s talk');
   }
@@ -269,25 +285,39 @@
     const items = normItems(d.items);
     if (!items.length) return '';
     const files = items.map(asFile);
-    state.work = items.map((p) => ({ years: p.years.map(String), cat: p.category }));
+    state.work = items.map((p) => ({ years: p.years.map(String), cat: p.category, tags: p.tags.map((t) => t.toLowerCase()) }));
     const years = [...new Set(items.flatMap((p) => p.years))].sort((a, b) => a - b);
     const cats = [...new Set([...arr(d.categories).map(str), ...items.map((p) => p.category)].filter(Boolean))];
     const chip = (attr, v, label, n) => `<button class="chip" type="button" ${attr}="${esc(v)}" aria-pressed="${v === '*'}">${esc(label)}<sup>${n}</sup></button>`;
     const filters = `
       <div class="pfilter" id="pfilter">
         ${years.length > 1 ? `<div class="pfilter__row" role="group" aria-label="Filter projects by year"><span class="mono label">year</span>${chip('data-year', '*', L('all', 'All'), items.length)}${years.map((y) => chip('data-year', String(y), String(y), items.filter((p) => p.years.includes(y)).length)).join('')}</div>` : ''}
-        ${cats.length > 1 ? `<div class="pfilter__row" role="group" aria-label="Filter projects by type"><span class="mono label">type</span>${chip('data-cat', '*', L('all', 'All'), items.length)}${cats.map((c) => chip('data-cat', c, c, items.filter((p) => p.category === c).length)).join('')}</div>` : ''}
+        ${cats.length > 1 ? `<div class="pfilter__row" role="group" aria-label="Filter projects by topic"><span class="mono label">${esc(L('meta_category', 'topics'))}</span>${chip('data-cat', '*', L('all', 'All'), items.length)}${cats.map((c) => chip('data-cat', c, c, items.filter((p) => p.category === c).length)).join('')}</div>` : ''}
       </div>`;
+    // the activities a project came from: a button to each ticket in Activities, or just the name
+    const acts = normItems(obj(state.data.activities).items);
+    const from = (p) => {
+      if (!p.activity.length) return '';
+      const one = (t) => {
+        const k = acts.findIndex((a) => same(a.title, t));
+        return k < 0 ? `<span class="tok tok--plain">${esc(t)}</span>` : `<button class="tok tok--act" type="button" data-act="${k}" aria-label="${esc(acts[k].title)}, see it in Activities">${TICKET}${esc(acts[k].title)}</button>`;
+      };
+      return `<span class="toks">${p.activity.map(one).join('')}</span>`;
+    };
     const tabs = items
-      .map((p, i) => `<button class="tab" type="button" role="tab" id="tab-${i}" aria-controls="file-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i}"><span class="tab__q">${pad2(i + 1)}</span><span class="tab__file">${esc(files[i])}</span><span class="tab__go" aria-hidden="true">go</span></button>`)
+      .map((p, i) => `<button class="tab" type="button" role="tab" id="tab-${i}" aria-controls="file-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i}"><span class="tab__lamp" aria-hidden="true"></span><span class="tab__q">${pad2(i + 1)}</span><span class="tab__file">${p.featured ? `<span class="tab__star">${STAR}</span>` : ''}${esc(files[i])}${p.featured ? `<span class="visually-hidden">, ${esc(L('featured', 'Featured').toLowerCase())}</span>` : ''}</span><span class="tab__go" aria-hidden="true">go</span></button>`)
       .join('');
     const panes = items
       .map((p, i) => {
+        // each name in the stack is a button: like "highlight occurrences" in an editor, it lights the
+        // other cues that use it, and a click jumps to the next one
+        const toks = p.tags.length ? `<span class="toks">${p.tags.map((t) => `<button class="tok" type="button" data-tag="${esc(t.toLowerCase())}">${esc(t)}</button>`).join('')}</span>` : '';
         const rows = [
-          ['type', p.team.join(', ')],
-          ['category', p.category],
-          ['when', p.year],
-          ['stack', p.tags.join(', ')],
+          [L('meta_type', 'project types'), esc(p.team.join(', '))],
+          [L('meta_category', 'topics'), esc(p.category)],
+          [L('meta_when', 'duration'), esc(p.year)],
+          [L('meta_stack', 'tags'), toks],
+          [L('meta_activity', 'activity'), from(p)],
         ].filter(([, v]) => v);
         // the live project and its repository: a github.com link in `link` counts as the repository
         const live = p.link && !isGitHub(p.link) ? p.link : '';
@@ -301,15 +331,15 @@
         return `
       <article class="file" role="tabpanel" id="file-${i}" aria-labelledby="tab-${i}"${i === 0 ? '' : ' hidden'}>
         <div class="file__code">
-          <p class="mono cm">${ln()}// cue ${pad2(i + 1)}</p>
+          <p class="mono cm">${ln()}// cue ${pad2(i + 1)}${p.featured ? `<span class="feat">${STAR}${esc(L('featured', 'Featured'))}</span>` : ''}</p>
           <div class="file__row">${ln()}<h3 class="file__title">${esc(p.title)}</h3></div>
           ${plain(p.description) ? `<div class="file__row">${ln()}<div class="file__desc">${paragraphs(p.description)}</div></div>` : ''}
-          <dl class="file__meta mono">${rows.map(([k, v]) => `<div>${ln()}<dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+          <dl class="file__meta mono">${rows.map(([k, v]) => `<div>${ln()}<dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
           ${acts.length ? `<div class="file__row">${ln()}<p class="file__acts">${acts.join('')}</p></div>` : ''}
         </div>
         <div class="file__preview">
           <p class="mono cm">// on stage</p>
-          <div class="file__shot" data-media>${p.image ? img(p.image, 'lg', p.title, 'loading="lazy"') : ''}<span class="file__type" aria-hidden="true">${esc(files[i])}</span></div>
+          <div class="file__fly"><div class="file__shot" data-media>${p.image ? img(p.image, 'lg', p.title, 'loading="lazy"') : ''}<span class="file__type" aria-hidden="true">${esc(files[i])}</span></div></div>
         </div>
       </article>`;
       })
@@ -330,14 +360,15 @@
         <div class="ide__side">
           <p class="ide__side-h mono"><span>cue stack</span><span id="ide-total">${pad2(items.length)} cues</span></p>
           <div class="ide__tabs" role="tablist" aria-label="Projects">${tabs}</div>
+          <p class="ide__key mono" aria-hidden="true"><span><i class="tab__lamp is-stby"></i>standby</span><span><i class="tab__lamp is-go"></i>go</span>${items.some((p) => p.featured) ? `<span><i class="tab__star">${STAR}</i>${esc(L('featured', 'Featured').toLowerCase())}</span>` : ''}</p>
         </div>
         <div class="ide__body">${panes}</div>
         <div class="ide__status mono">
-          <span id="ide-branch">standby · ${esc(files[0])}</span>
+          <span id="ide-branch">${items.length > 1 ? `standby ${pad2(2)} ${esc(files[1])}` : 'end of the show'}</span>
           <span class="ide__progress">
             <button class="ide__step" type="button" id="ide-prev" aria-label="Previous project" disabled>← prev</button>
             <span id="ide-count" aria-live="polite">01 / ${pad2(items.length)}</span>
-            <button class="ide__step" type="button" id="ide-next" aria-label="Next project">next →</button>
+            <button class="ide__go" type="button" id="ide-next" aria-label="Go to the next project"><span class="ide__lamp" aria-hidden="true"></span>go</button>
             <span class="ide__bar"><span id="ide-fill"></span></span>
             <span class="ide__hint">or scroll</span>
             <a href="#experiences" class="ide__skip">skip</a>
@@ -349,7 +380,17 @@
 </section>`;
   }
 
-  /* Experience: scenes that open through an iris, the way a silent-film scene does, one after another */
+  /* Experience: scenes cut like film. Each one is called on a clapperboard, the sticks snap shut and
+     the shot cuts in hard. The scene's details sit inside a frame of bulbs, like the tools sign. */
+  const slate = (p, i) => `<div class="slate" aria-hidden="true"><div class="slate__body">
+                <div class="slate__sticks"><span class="slate__stick"></span><span class="slate__bar"></span></div>
+                <div class="slate__board">
+                  <p class="slate__row"><span>production</span><b>${esc(p.title)}</b></p>
+                  <div class="slate__grid"><p><span>scene</span><b>${pad2(i + 1)}</b></p><p><span>take</span><b>1</b></p><p><span>roll</span><b>${esc((p.category || 'a').toLowerCase())}</b></p></div>
+                  ${p.year ? `<p class="slate__row"><span>date</span><b>${esc(p.year)}</b></p>` : ''}
+                </div>
+              </div></div>`;
+
   function renderExperiences(d) {
     d = obj(d);
     const items = normItems(d.items);
@@ -371,16 +412,23 @@
             .map(
               (p, i) => `
           <li class="exp__item${i === 0 ? ' is-on' : ''}" data-k="${i}">
-            <div class="exp__pic" data-media style="--o:1">
+            <div class="exp__pic" data-media>
               <span class="exp__glyph" aria-hidden="true">${esc(firstGlyph(p.title))}</span>
               ${img(p.image, 'lg', p.title, 'loading="lazy"')}
+              ${slate(p, i)}
             </div>
-            <div class="exp__text">
-              <p class="exp__cap mono"><span>scene ${pad2(i + 1)}</span>${p.category ? `<span>${esc(p.category.toLowerCase())}</span>` : ''}</p>
-              <h3 class="exp__title">${esc(p.title)}</h3>
-              <p class="exp__when mono">${esc(p.year)}</p>
-              ${plain(p.description) ? `<div class="exp__desc">${paragraphs(p.description)}</div>` : ''}
-              ${p.link ? `<a class="exp__link" href="${esc(p.link)}"${ext(p.link)}>${esc(p.link_text || L('open_project', 'View'))} ${OUT}</a>` : ''}
+            <div class="exp__text bulbs">
+              <span class="bulbs__hot" aria-hidden="true"><i></i></span>
+              <div class="exp__panel" data-lenis-prevent>
+                <span class="exp__num" aria-hidden="true">${pad2(i + 1)}</span>
+                ${p.category ? `<p class="exp__cat mono">${esc(p.category.toLowerCase())}</p>` : ''}
+                <h3 class="exp__title"><span class="visually-hidden">Scene ${i + 1}: ${esc(p.title)}</span><span class="exp__decode" aria-hidden="true" data-text="${esc(p.title)}">${esc(p.title)}</span></h3>
+                <p class="exp__when mono">${esc(p.year)}</p>
+                ${plain(p.description) ? `<div class="exp__desc">${paragraphs(p.description)}</div>` : ''}
+                ${p.tags.length ? `<ul class="exp__tags mono" aria-label="Tags">${p.tags.map((t) => `<li>${esc(t.toLowerCase())}</li>`).join('')}</ul>` : ''}
+                ${p.link ? `<a class="exp__link" href="${esc(p.link)}"${ext(p.link)}>${esc(p.link_text || L('open_project', 'View'))} ${OUT}</a>` : ''}
+                <div class="exp__reel" aria-hidden="true"><i></i></div>
+              </div>
             </div>
           </li>`
             )
@@ -437,7 +485,18 @@
       lines.push(`  <span class="t-v">${esc(plain(x.title))}</span>`);
       if (plain(x.place)) lines.push(`  <span class="t-d">@ ${esc(plain(x.place))}</span>`);
       if (g) lines.push(`  <span class="t-d">${esc(gLabel)}</span> <span class="t-a">${esc(plain(g).toLowerCase())}</span>`);
-      if (plain(x.detail)) lines.push(`  <span class="cm"># ${esc(plain(x.detail))}</span>`);
+      // detail: |  keeps its lines, each one a comment line in the prompt book; a blank line stays a bare #
+      const said = str(x.detail).split('\n').map((l) => plain(l));
+      while (said.length && !said[0]) said.shift();
+      while (said.length && !said[said.length - 1]) said.pop();
+      said.forEach((l, k) => { if (l || said[k - 1]) lines.push(`  <span class="cm">#${l ? ` ${esc(l)}` : ''}</span>`); });
+      // a way out of the prompt book: a page, a repository, or a section of this page (#work)
+      const href = link(x.link);
+      if (href) {
+        const gh = isGitHub(href);
+        const out = /^https?:/i.test(href) && !gh;
+        lines.push(`  <a class="t-btn" href="${esc(href)}"${ext(href)}>${gh ? GH : ''}${esc(plain(x.link_text) || L('view_coursework', 'View coursework'))}${out ? OUT : ''}</a>`);
+      }
       lines.push('');
     });
     return `
@@ -450,8 +509,11 @@
   </div>
   <div class="term">
     <div class="term__bar mono"><span>prompt book</span><span>education.log</span></div>
-    <pre class="term__body mono" id="term"><span class="t-l"><span class="t-p">$</span> cat education.log</span>
+    <div class="term__screen">
+      <canvas class="term__pcb" id="pcb" aria-hidden="true"></canvas>
+      <pre class="term__body mono" id="term"><span class="t-l"><span class="t-p">$</span> cat education.log</span>
 ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"><span class="t-p">$</span> <span class="caret" aria-hidden="true"></span></span></pre>
+    </div>
   </div>
 </section>`;
   }
@@ -460,7 +522,7 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
   const stageText = (i) => {
     const a = (state.acts || [])[i];
     if (!a) return '';
-    return `<p class="stage__head mono">${a.head}</p><h3 class="stage__title">${a.title}</h3>${a.meta ? `<p class="stage__meta mono">${a.meta}</p>` : ''}<div class="stage__words">${a.words}</div>`;
+    return `<p class="stage__head mono">${a.cat ? `<span class="stage__cat">${a.cat}</span>` : ''}${a.date ? `<span>${a.date}</span>` : ''}</p><h3 class="stage__title">${a.title}</h3>${a.roles}<div class="stage__words">${a.words}</div>`;
   };
 
   function renderActivities(d) {
@@ -470,12 +532,20 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     const n = items.length;
     const words = (p) => paragraphs(p.details || p.description);
     const tags = (p) => (p.tags.length ? `<p class="mono act-tags">${p.tags.map((t) => `<span>#${esc(t.toLowerCase().replace(/\s+/g, '-'))}</span>`).join(' ')}</p>` : '');
-    state.acts = items.map((p, i) => ({
-      head: `${pad2(i + 1)} / ${pad2(n)}${p.category ? ` · ${esc(p.category.toLowerCase())}` : ''}`,
+    const projs = normItems(obj(state.data.projects).items);
+    const cueOf = (p) => projs.findIndex((x) => x.activity.some((t) => same(t, p.title)));
+    const roles = (p) => (p.team.length ? `<ul class="roles" aria-label="Roles">${p.team.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
+    state.acts = items.map((p) => ({
+      cat: esc(p.category.toLowerCase()),
+      date: esc(p.year),
       title: esc(p.title),
-      meta: [p.year, p.team.join(', ')].filter(Boolean).map(esc).join(' · '),
+      roles: roles(p),
       words: words(p) + tags(p),
     }));
+    // the type filter: every category in content.yml (activities.categories first, in that order)
+    const cats = [...new Set([...arr(d.categories).map(plain), ...items.map((p) => p.category)].filter(Boolean))].filter((c) => items.some((p) => p.category === c));
+    const achip = (v, label, k) => `<button class="chip" type="button" data-acat="${esc(v)}" aria-pressed="${v === '*'}">${esc(label)}<sup>${k}</sup></button>`;
+    const filter = cats.length > 1 ? `<div class="pfilter afilter"><div class="pfilter__row" role="group" aria-label="Filter activities by type"><span class="mono label">type</span>${achip('*', L('all', 'All'), n)}${cats.map((c) => achip(c, c, items.filter((p) => p.category === c).length)).join('')}</div></div>` : '';
     return `
 <section class="wrap sec" id="activities" aria-labelledby="act-h">
   <div class="head">
@@ -485,9 +555,10 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     </div>
     ${plain(d.subtitle) ? `<p class="head__aside">${esc(plain(d.subtitle))}</p>` : ''}
   </div>
+  ${filter}
   <div class="act">
-    <div class="act__stage" aria-hidden="true">
-      <div class="stage">
+    <div class="act__stage">
+      <div class="stage" id="stage" aria-hidden="true">
         <div class="stage__pics">
           ${items
             .map(
@@ -495,26 +566,50 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
             )
             .join('')}
         </div>
-        <div class="stage__valance"></div>
         <div class="stage__spot"></div>
+        <div class="stage__curtain stage__curtain--l"></div>
+        <div class="stage__curtain stage__curtain--r"></div>
+        <div class="stage__valance"></div>
+        <div class="stage__run"><i id="stage-run"></i></div>
       </div>
-      <div class="stage__text" id="stage-text">${stageText(0)}</div>
+      <div class="desk">
+        <div class="desk__strip" aria-hidden="true" style="--n:${n}">
+          ${items
+            .map(
+              (p, i) => `<button class="desk__chip${i === 0 ? ' is-on' : ''}" type="button" tabindex="-1" data-i="${i}" title="${esc(p.title)}">${p.image ? `<img src="${esc(fast(p.image, 'sm'))}" alt="" loading="lazy">` : ''}<span class="mono">${pad2(i + 1)}</span></button>`
+            )
+            .join('')}
+        </div>
+        <div class="desk__ctrl">
+          <button class="ide__step mono" type="button" id="act-prev" aria-label="Previous activity">\u2190 prev</button>
+          <span class="desk__count mono" id="act-count" aria-hidden="true">01 / ${pad2(n)}</span>
+          <button class="ide__step mono" type="button" id="act-next" aria-label="Next activity">next \u2192</button>
+          <button class="ide__step mono desk__play" type="button" id="act-play" aria-pressed="false">play the show</button>
+        </div>
+        <p class="visually-hidden" id="act-live" aria-live="polite"></p>
+      </div>
+      <div class="stage__text" id="stage-text" aria-hidden="true">${stageText(0)}</div>
     </div>
     <ol class="acts" id="acts">
       ${items
         .map(
           (p, i) => `
-      <li class="act-row${i === 0 ? ' is-on' : ''}" data-i="${i}">
-        <span class="act-row__n mono" aria-hidden="true">${pad2(i + 1)}</span>
-        <div class="act-row__main">
-          <p class="act-row__when mono">${esc(p.year)}${p.category ? ` · ${esc(p.category.toLowerCase())}` : ''}</p>
-          <h3 class="act-row__title">${esc(p.title)}</h3>
-          ${p.team.length ? `<p class="act-row__team">${esc(p.team.join(', '))}</p>` : ''}
+      <li class="act-row${i === 0 ? ' is-on' : ''}" data-i="${i}" data-cat="${esc(p.category)}">
+        <div class="ticket__stub">
+          <span class="ticket__n" aria-hidden="true">${pad2(i + 1)}</span>
+          ${p.year ? `<span class="ticket__date mono">${esc(p.year)}</span>` : ''}
+        </div>
+        <div class="ticket__main">
+          ${p.category ? `<p class="ticket__cat mono">${esc(p.category.toLowerCase())}</p>` : ''}
+          <h3 class="act-row__title"><button class="act-row__pick" type="button" aria-pressed="${i === 0}">${esc(p.title)}</button></h3>
+          ${roles(p)}
           <div class="act-row__more">
             ${p.image ? `<div class="act-row__pic" data-media>${img(p.image, 'sm', p.title, 'loading="lazy"')}</div>` : ''}
             <div class="act-row__words">${words(p)}${tags(p)}</div>
           </div>
           ${p.link ? `<a class="act-row__link" href="${esc(p.link)}"${ext(p.link)}>${esc(p.link_text || L('open_project', 'View'))} ${OUT}</a>` : ''}
+          ${cueOf(p) >= 0 ? `<button class="act-row__link act-row__cue" type="button" data-cue="${cueOf(p)}"><span class="act-row__lamp" aria-hidden="true"></span>${esc(L('see_project', 'See the project'))}</button>` : ''}
+          <span class="ticket__stamp mono" aria-hidden="true">on stage</span>
         </div>
       </li>`
         )
@@ -582,14 +677,15 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     const parts = [
       ['', renderHero(profile)],
       ['', renderTools(data.skills)],
-      ['work', renderWork(data.projects), data.projects],
-      ['experiences', renderExperiences(data.experiences), data.experiences],
       ['about', renderAbout(data.about, profile, socials), data.about],
       ['education', renderEducation(data.education), data.education],
+      ['work', renderWork(data.projects), data.projects],
+      ['experiences', renderExperiences(data.experiences), data.experiences],
       ['activities', renderActivities(data.activities), data.activities],
       ['', renderContact(profile, data.footer, socials)],
     ].filter(([, html]) => html);
-    $('#main').innerHTML = parts.map(([, html]) => html).join('');
+    // a row of footlights before each part
+    $('#main').innerHTML = parts.map(([, html]) => html).join('\n<div class="lights" aria-hidden="true"><i></i></div>\n');
     const sections = parts.filter(([id, , d]) => id && plain(obj(d).menu)).map(([id, , d]) => ({ id, menu: plain(obj(d).menu) }));
     renderNav(sections, profile);
     renderFooter(profile, sections, socials);
@@ -828,6 +924,16 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     const filt = { year: '*', cat: '*' };
     let vis = tabs.map((_, i) => i);
     let cur = 0;
+    let standby = '';
+    // each cover's frame takes the picture's own shape, so the whole picture shows, never cropped
+    $$('.file__shot img', sec).forEach((im) => {
+      const fit = () => {
+        if (!im.naturalWidth) return;
+        const r = Math.min(2.4, Math.max(1.25, im.naturalWidth / im.naturalHeight));
+        im.closest('.file__shot').style.setProperty('--ar', r.toFixed(4));
+      };
+      if (im.complete) fit(); else im.addEventListener('load', fit, { once: true });
+    });
     const at = () => Math.max(0, vis.indexOf(cur));
     const show = (i, { focus = false, force = false } = {}) => {
       if (!vis.includes(i)) i = vis[0];
@@ -837,13 +943,24 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
       panes.forEach((p, k) => { p.hidden = k !== i; });
       panes[i].classList.remove('is-in'); void panes[i].offsetWidth; panes[i].classList.add('is-in');
       const j = at();
+      // the cue lights: green on the cue running now, red on the one standing by, the rest dark
+      tabs.forEach((t, k) => {
+        const sb = k === vis[j + 1];
+        t.classList.toggle('is-stby', sb);
+        $('.tab__go', t).textContent = k === i ? 'go' : sb ? 'stby' : '';
+      });
+      if (!force && MOTION) { tabs[i].classList.remove('is-strike'); void tabs[i].offsetWidth; tabs[i].classList.add('is-strike'); }
       $('#ide-count').textContent = `${pad2(j + 1)} / ${pad2(vis.length)}`;
-      $('#ide-branch').textContent = `standby · ${files[i]}`;
+      const nxt = vis[j + 1];
+      standby = nxt === undefined ? 'end of the show' : `standby ${pad2(j + 2)} ${files[nxt]}`;
+      $('#ide-branch').textContent = standby;
+      if (!force && MOTION) { next.classList.remove('is-go'); void next.offsetWidth; next.classList.add('is-go'); }
       $('#ide-fill').style.transform = `scaleX(${(j + 1) / vis.length})`;
       prev.disabled = j === 0;
       next.disabled = j === vis.length - 1;
       if (focus) tabs[i].focus({ preventScroll: true });
       if (list.scrollWidth > list.clientWidth + 2) list.scrollTo({ left: tabs[i].offsetLeft - 16, behavior: MOTION ? 'smooth' : 'auto' });
+      if (list.scrollHeight > list.clientHeight + 2) list.scrollTo({ top: tabs[i].offsetTop - (list.clientHeight - tabs[i].offsetHeight) / 2, behavior: MOTION ? 'smooth' : 'auto' });
     };
     const pinned = () => MOTION && sec.classList.contains('is-pinned');
     const scrollToCue = (j, immediate = false) => {
@@ -869,6 +986,28 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(from - 1, true); }
       if (e.key === 'Home') { e.preventDefault(); go(0, true); }
       if (e.key === 'End') { e.preventDefault(); go(vis.length - 1, true); }
+    });
+
+    // the stack: pointing at a name lights every visible cue that uses it; a click goes to the next one
+    const hl = (tag) => {
+      tabs.forEach((t, i) => t.classList.toggle('is-hl', !!tag && vis.includes(i) && (meta[i].tags || []).includes(tag)));
+      if (!tag) { $('#ide-branch').textContent = standby; return; }
+      const n = vis.filter((i) => (meta[i].tags || []).includes(tag)).length;
+      $('#ide-branch').textContent = n > 1 ? `${tag} in ${n} cues, click to jump` : `${tag} in this cue only`;
+    };
+    $$('.tok[data-tag]', sec).forEach((b) => {
+      const tag = b.dataset.tag;
+      b.addEventListener('pointerenter', () => hl(tag));
+      b.addEventListener('pointerleave', () => hl(''));
+      b.addEventListener('focus', () => hl(tag));
+      b.addEventListener('blur', () => hl(''));
+      b.addEventListener('click', () => {
+        const hits = vis.filter((i) => (meta[i].tags || []).includes(tag));
+        if (hits.length < 2) return;
+        const after = hits.find((i) => vis.indexOf(i) > at());
+        go(vis.indexOf(after === undefined ? hits[0] : after));
+        hl('');
+      });
     });
 
     // filters: a year and a type; a chip that would leave nothing is switched off
@@ -902,9 +1041,63 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     else show(0, { force: true });
 
     const mq = matchMedia('(min-width: 64rem) and (min-height: 640px)');
-    const setPin = () => sec.classList.toggle('is-pinned', MOTION && mq.matches && tabs.length > 1);
+    // from elsewhere on the page (a ticket in Activities): show cue i, clearing a filter that hides it
+    state.cueTo = (i) => {
+      if (!vis.includes(i) && chips.length) { filt.year = '*'; filt.cat = '*'; apply(); }
+      const j = vis.indexOf(i);
+      if (j < 0) return;
+      const done = () => { show(i); tabs[i].focus({ preventScroll: true }); };
+      if (pinned()) {
+        const top = sec.getBoundingClientRect().top + scrollY;
+        glide(top + (sec.offsetHeight - innerHeight) * ((j + 0.5) / vis.length), done);
+      } else glide($('.ide', sec).getBoundingClientRect().top + scrollY - 90, done);
+    };
+    $$('.tok--act', sec).forEach((b) => b.addEventListener('click', () => state.actTo?.(Number(b.dataset.act))));
+
+    // pinned, the console holds still for the whole run, so all of it has to fit the screen. A cue with
+    // a long text keeps it in its own column, which then scrolls on its own; only when even that leaves
+    // too little room does the section give up the pin and scroll like the rest of the page
+    const wrap = $('.wrap', sec);
+    const codes = panes.map((p) => $('.file__code', p));
+    const setPin = () => {
+      const want = MOTION && mq.matches && tabs.length > 1;
+      sec.style.removeProperty('--code-max');
+      sec.style.removeProperty('--tabs-max');
+      sec.classList.remove('is-scrolly');
+      list.removeAttribute('data-lenis-prevent');
+      codes.forEach((c) => c.removeAttribute('data-lenis-prevent'));
+      sec.classList.toggle('is-pinned', want);
+      if (!want) return;
+      const navH = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--nav-h')) || 64;
+      const room = innerHeight - navH - 8;
+      const over = wrap.offsetHeight - room;
+      if (over <= 0) return;
+      const max = Math.max(...codes.map((c) => c.offsetHeight)) - over - 6;
+      if (max >= 280) {
+        sec.style.setProperty('--code-max', `${Math.floor(max)}px`);
+        sec.classList.add('is-scrolly');
+        codes.forEach((c) => { if (c.scrollHeight > max + 1) c.setAttribute('data-lenis-prevent', ''); });
+      }
+      // still too tall: the stack of cues is the floor now, so it scrolls in its own column as well
+      const still = wrap.offsetHeight - room;
+      if (still > 0 && list.offsetHeight - still >= 200) {
+        sec.style.setProperty('--tabs-max', `${Math.floor(list.offsetHeight - still - 4)}px`);
+        sec.classList.add('is-scrolly');
+        list.setAttribute('data-lenis-prevent', '');
+      }
+      if (wrap.offsetHeight > room + 1) {
+        sec.style.removeProperty('--tabs-max');
+        list.removeAttribute('data-lenis-prevent');
+        sec.classList.remove('is-pinned', 'is-scrolly');
+        sec.style.removeProperty('--code-max');
+        codes.forEach((c) => c.removeAttribute('data-lenis-prevent'));
+      }
+    };
     setPin();
     mq.addEventListener('change', setPin);
+    let rz = 0;
+    addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(setPin, 150); });
+    doc.fonts?.ready.then(setPin);
     state.onScroll.push(() => {
       if (!pinned() || vis.length < 2) return;
       const r = sec.getBoundingClientRect();
@@ -914,57 +1107,90 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     });
   }
 
-  /* Experience: on a wide screen the section holds still and each next scene opens through a circle
-     over the last one, zooming out as it opens, while the one behind it pushes in. Elsewhere every
-     picture opens from a circle as it scrolls into view. The round buttons jump to a scene. */
+  /* Experience: on a wide screen the section holds still and scrolling cuts from scene to scene, hard,
+     each cut called on its clapperboard: the sticks snap shut, the board jolts, the shot cuts in with a
+     flash and pushes in slowly while it holds. Elsewhere each scene is slated as it scrolls into view.
+     The round buttons jump straight to a scene, a cut rather than a glide. */
   function initExperiences() {
     const sec = $('#experiences');
     if (!sec) return;
     const items = $$('.exp__item', sec);
     const pics = items.map((it) => $('.exp__pic', it));
     const dots = $$('.exp__dot', sec);
+    const stage = $('.exp__stage', sec);
     const n = items.length;
     const mq = matchMedia('(min-width: 64rem) and (min-height: 640px)');
+    const pinned = () => sec.classList.contains('is-pinned');
     const setPin = () => sec.classList.toggle('is-pinned', MOTION && mq.matches && n > 1);
     setPin();
     mq.addEventListener('change', setPin);
     let cur = 0;
-    const setOn = (k) => {
+    let live = false; // the slate claps only once the frame is in view
+    // on each cut the title decodes out of 0s and 1s, left to right, while the slate is up
+    const decode = (el) => {
+      if (!el || !MOTION) return;
+      const txt = el.dataset.text || '';
+      cancelAnimationFrame(el._raf);
+      const t0 = performance.now();
+      const D = 300 + Math.min(420, txt.length * 9);
+      const step = (now) => {
+        const k = clamp((now - t0) / D, 0, 1);
+        const n = Math.floor(k * txt.length);
+        let rest = '';
+        for (let i = n; i < txt.length; i++) rest += txt[i] === ' ' ? ' ' : Math.random() < 0.5 ? '0' : '1';
+        el.innerHTML = esc(txt.slice(0, n)) + (rest ? `<span class="exp__bits">${rest}</span>` : '');
+        if (k < 1) el._raf = requestAnimationFrame(step);
+      };
+      el._raf = requestAnimationFrame(step);
+    };
+    const clap = (it) => {
+      it.classList.remove('is-clap'); void it.offsetWidth; it.classList.add('is-clap');
+      decode($('.exp__decode', it));
+    };
+    // the bulbs nearest the pointer burn brighter
+    $$('.exp__text', sec).forEach((t) => t.addEventListener('pointermove', (e) => {
+      const r = t.getBoundingClientRect();
+      t.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      t.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }));
+    const cut = (k) => {
       if (k === cur) return;
+      items[cur].classList.remove('is-clap');
       cur = k;
       items.forEach((it, j) => it.classList.toggle('is-on', j === k));
       dots.forEach((d, j) => { d.classList.toggle('is-on', j === k); d.setAttribute('aria-current', String(j === k)); });
+      if (live) clap(items[k]);
     };
     dots.forEach((d, k) => d.addEventListener('click', () => {
-      if (!sec.classList.contains('is-pinned')) { items[k].scrollIntoView({ behavior: MOTION ? 'smooth' : 'auto', block: 'center' }); return; }
+      if (!pinned()) { items[k].scrollIntoView({ behavior: 'auto', block: 'center' }); return; }
       const top = sec.getBoundingClientRect().top + scrollY;
       const run = sec.offsetHeight - innerHeight;
-      const y = top + run * Math.min(0.999, k / n + 0.02);
-      state.lenis ? state.lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: 'smooth' });
+      const y = top + run * Math.min(0.999, (k + 0.08) / n);
+      if (state.lenis) state.lenis.scrollTo(y, { immediate: true }); else scrollTo({ top: y, behavior: 'instant' });
     }));
     if (!MOTION) return;
-    state.onScroll.push(() => {
-      if (sec.classList.contains('is-pinned')) {
-        const r = sec.getBoundingClientRect();
-        const run = sec.offsetHeight - innerHeight;
-        const s = clamp(-r.top / Math.max(1, run), 0, 1) * n;
-        let on = 0;
-        pics.forEach((pic, k) => {
-          const o = k === 0 ? 1 : smooth(k - 0.6, k - 0.05, s);
-          const z = k < n - 1 ? smooth(k + 0.4, k + 0.95, s) : 0;
-          pic.style.setProperty('--o', o.toFixed(4));
-          pic.style.setProperty('--z', z.toFixed(4));
-          if (o > 0.5) on = k;
-        });
-        setOn(on);
-      } else {
-        pics.forEach((pic) => {
-          const r = pic.getBoundingClientRect();
-          const o = clamp((innerHeight - r.top) / (innerHeight * 0.7), 0, 1);
-          pic.style.setProperty('--o', o.toFixed(4));
-          pic.style.setProperty('--z', '0');
-        });
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const isStage = e.target === stage;
+      if (pinned() !== isStage) return;
+      const it = isStage ? items[cur] : e.target.closest('.exp__item');
+      if (e.intersectionRatio >= 0.55) {
+        if (isStage) { if (!live) { live = true; clap(it); } }
+        else if (!it.classList.contains('is-clap')) clap(it);
+      } else if (!e.isIntersecting) {
+        if (isStage) { live = false; items.forEach((x) => x.classList.remove('is-clap')); }
+        else it.classList.remove('is-clap');
       }
+    }), { threshold: [0, 0.55] });
+    io.observe(stage);
+    pics.forEach((p) => io.observe(p));
+    state.onScroll.push(() => {
+      if (!pinned()) return;
+      const r = sec.getBoundingClientRect();
+      const run = sec.offsetHeight - innerHeight;
+      const s = clamp(-r.top / Math.max(1, run), 0, 0.9999) * n;
+      const k = Math.floor(s);
+      cut(k);
+      items[k].style.setProperty('--z', (s - k).toFixed(4));
     });
   }
 
@@ -985,6 +1211,312 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     });
   }
 
+  /* Education: behind the prompt book runs a circuit board, for the field: a processor near the right
+     edge with its pins fanned out into traces, a few parts wired in, vias where traces end, and bits,
+     0s and 1s, running along the traces as signals. A pointer warms the traces near it. Still under
+     reduced motion. */
+  function initCircuit() {
+    const cv = $('#pcb');
+    if (!cv || !cv.getContext) return;
+    const box = cv.parentElement;
+    const ctx = cv.getContext('2d');
+    // the chip carries the nickname, the part in brackets of profile.name, e.g. "Chatrphol (Nine)"
+    const nick = (plain(obj(state.data.profile).name).match(/\(([^)]+)\)/) || [])[1] || '';
+    const base = doc.createElement('canvas');
+    const bx = base.getContext('2d');
+    const G = 16;
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let traces = [];
+    let parts = [];
+    let chip = null;
+    let pulses = [];
+    let col = {};
+    let ptr = null;
+    let on = false;
+    let raf = 0;
+    let last = 0;
+    let spawnAt = 0;
+    let mono = 'monospace';
+    const read = () => {
+      col = { line: colour('--term-dim') || '#8a857c', hot: colour('--accent') || '#f5ae72', bg: colour('--term-bg') || '#0a0908' };
+      mono = colour('--font-mono') || 'monospace';
+    };
+    const rng = (a) => () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+
+    const layout = () => {
+      W = box.clientWidth;
+      H = box.clientHeight;
+      if (W < 60 || H < 60) return false;
+      const R = rng(11);
+      const C = Math.floor(W / G);
+      const Rw = Math.floor(H / G);
+      const used = new Uint8Array((C + 1) * (Rw + 1));
+      const id = (x, y) => y * (C + 1) + x;
+      const free = (x, y) => x >= 1 && y >= 1 && x < C && y < Rw && !used[id(x, y)];
+      const take = (x, y) => { used[id(x, y)] = 1; };
+      const edge = (x, y) => x <= 1 || y <= 1 || x >= C - 1 || y >= Rw - 1;
+      traces = [];
+      parts = [];
+      const walk = (x, y, steps, viaStart) => {
+        const pts = [[x, y]];
+        for (const [dx, dy, len] of steps) {
+          let k = 0;
+          while (k < len) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (!free(nx, ny)) break;
+            if (dx && dy && used[id(nx, y)] && used[id(x, ny)]) break; // would cross a diagonal
+            x = nx; y = ny; take(x, y); k++;
+          }
+          if (k) pts.push([x, y]);
+          if (k < len) break;
+        }
+        if (pts.length < 2) return;
+        const px = pts.map(([a, b]) => [a * G, b * G]);
+        const segs = [];
+        let total = 0;
+        for (let i = 1; i < px.length; i++) { const l = Math.hypot(px[i][0] - px[i - 1][0], px[i][1] - px[i - 1][1]); segs.push(l); total += l; }
+        const vias = [];
+        if (viaStart) vias.push(px[0]);
+        if (!edge(x, y)) vias.push(px[px.length - 1]);
+        traces.push({ px, segs, total, vias, glow: 0, flash: -1e9 });
+      };
+
+      // the processor and its fan-out
+      const S = C > 46 ? 8 : 6;
+      const cx = Math.max(2, C - S - Math.max(3, Math.round(C * 0.07)));
+      const cy = Math.max(2, Math.round(Rw / 2 - S / 2));
+      chip = { x: cx * G, y: cy * G, s: S * G, n: S };
+      for (let x = cx; x <= cx + S; x++) for (let y = cy; y <= cy + S; y++) if (x <= C && y <= Rw) take(x, y);
+      for (const [dx, dy] of [[-1, 0], [0, -1], [0, 1], [1, 0]]) {
+        for (let j = 1; j < S; j++) {
+          const o = j - S / 2;
+          const px = dx ? (dx < 0 ? cx : cx + S) : cx + j;
+          const py = dy ? (dy < 0 ? cy : cy + S) : cy + j;
+          const sx = dx ? 0 : Math.sign(o);
+          const sy = dy ? 0 : Math.sign(o);
+          const steps = [[dx, dy, 2], [dx + sx, dy + sy, Math.abs(o) * 2], [dx, dy, 3 + Math.round(R() * C * 0.55)]];
+          if (R() < 0.55) {
+            const s2 = R() < 0.5 ? 1 : -1;
+            steps.push([dx + (dx ? 0 : s2), dy + (dy ? 0 : s2), 2 + Math.round(R() * 4)], [dx, dy, 4 + Math.round(R() * C * 0.3)]);
+          }
+          walk(px, py, steps, false);
+        }
+      }
+      // a few parts, wired in
+      for (let a = 0; a < 60 && parts.length < Math.max(3, Math.round(C / 9)); a++) {
+        const x = 3 + Math.floor(R() * (C - 7));
+        const y = 2 + Math.floor(R() * (Rw - 4));
+        if (![-1, 0, 1, 2, 3].every((k) => free(x + k, y) && free(x + k, y - 1) && free(x + k, y + 1))) continue;
+        [0, 1, 2].forEach((k) => take(x + k, y));
+        parts.push({ x: x * G, y: y * G, label: (R() < 0.6 ? 'r' : 'c') + (1 + Math.floor(R() * 32)) });
+        const s = R() < 0.5 ? 1 : -1;
+        walk(x, y, [[-1, 0, 2 + Math.round(R() * 5)], [-1, s, 1 + Math.round(R() * 3)], [-1, 0, 2 + Math.round(R() * 10)]], false);
+        walk(x + 2, y, [[1, 0, 2 + Math.round(R() * 5)], [1, -s, 1 + Math.round(R() * 3)], [1, 0, 2 + Math.round(R() * 10)]], false);
+      }
+      // loose traces in the gaps
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (let a = 0; a < Math.round(C * 1.2); a++) {
+        const x = 1 + Math.floor(R() * (C - 1));
+        const y = 1 + Math.floor(R() * (Rw - 1));
+        if (!free(x, y)) continue;
+        take(x, y);
+        const [dx, dy] = dirs[Math.floor(R() * 4)];
+        const s = R() < 0.5 ? 1 : -1;
+        walk(x, y, [[dx, dy, 3 + Math.round(R() * 9)], [dx + (dx ? 0 : s), dy + (dy ? 0 : s), 1 + Math.round(R() * 3)], [dx, dy, 3 + Math.round(R() * 12)]], true);
+      }
+      return true;
+    };
+
+    const path = (c, t) => { c.beginPath(); t.px.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
+    const drawBase = () => {
+      dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = base.width = Math.round(W * dpr);
+      cv.height = base.height = Math.round(H * dpr);
+      const c = bx;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, W, H);
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.strokeStyle = col.line;
+      c.lineWidth = 1.2;
+      c.globalAlpha = 0.34;
+      traces.forEach((t) => { path(c, t); c.stroke(); });
+      c.globalAlpha = 0.5;
+      traces.forEach((t) => t.vias.forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 3.2, 0, Math.PI * 2); c.fillStyle = col.bg; c.fill(); c.stroke(); }));
+      // parts: two pads and a body
+      parts.forEach((p) => {
+        c.globalAlpha = 0.5;
+        c.fillStyle = col.line;
+        c.fillRect(p.x - 3, p.y - 4, 6, 8);
+        c.fillRect(p.x + 2 * G - 3, p.y - 4, 6, 8);
+        c.strokeRect(p.x + 6, p.y - 5, 2 * G - 12, 10);
+        c.globalAlpha = 0.4;
+        c.font = `10px ${mono}`;
+        c.textAlign = 'center';
+        c.fillText(p.label, p.x + G, p.y - 10);
+      });
+      // the processor
+      if (chip) {
+        const { x, y, s, n } = chip;
+        c.globalAlpha = 0.55;
+        c.fillStyle = col.line;
+        for (let j = 1; j < n; j++) {
+          c.fillRect(x - 5, y + j * G - 1.5, 10, 3);
+          c.fillRect(x + s - 5, y + j * G - 1.5, 10, 3);
+          c.fillRect(x + j * G - 1.5, y - 5, 3, 10);
+          c.fillRect(x + j * G - 1.5, y + s - 5, 3, 10);
+        }
+        c.fillStyle = col.bg;
+        c.beginPath();
+        c.roundRect ? c.roundRect(x + 4, y + 4, s - 8, s - 8, 6) : c.rect(x + 4, y + 4, s - 8, s - 8);
+        c.fill();
+        c.stroke();
+        c.strokeRect(x + 14, y + 14, s - 28, s - 28);
+        c.beginPath();
+        c.arc(x + 12, y + 12, 2.4, 0, Math.PI * 2);
+        c.fillStyle = col.line;
+        c.fill();
+        c.globalAlpha = 0.6;
+        c.font = `500 ${Math.round(s * 0.15)}px ${mono}`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        if (nick) c.fillText(nick.trim(), x + s / 2, y + s / 2 - s * 0.05);
+        c.globalAlpha = 0.4;
+        c.font = `${Math.max(9, Math.round(s * 0.08))}px ${mono}`;
+        c.fillText('u1', x + s / 2, y + s / 2 + s * 0.14);
+        c.textBaseline = 'alphabetic';
+      }
+      c.globalAlpha = 1;
+    };
+
+    const pointAt = (t, d) => {
+      d = clamp(d, 0, t.total);
+      for (let i = 0; i < t.segs.length; i++) {
+        const l = t.segs[i];
+        if (d <= l || i === t.segs.length - 1) {
+          const k = l ? d / l : 0;
+          const [x0, y0] = t.px[i];
+          const [x1, y1] = t.px[i + 1];
+          return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
+        }
+        d -= l;
+      }
+      return t.px[0];
+    };
+    const spawn = (t = traces[Math.floor(Math.random() * traces.length)], d = 0) => {
+      if (!t || t.total < G * 3) return;
+      pulses.push({ t, d, v: 70 + Math.random() * 90, rev: Math.random() < 0.4, bit: Math.random() < 0.5 ? '0' : '1' });
+    };
+    const near = (x, y, t) => {
+      let best = 1e9;
+      for (let i = 1; i < t.px.length; i++) {
+        const [ax, ay] = t.px[i - 1];
+        const [bx2, by] = t.px[i];
+        const vx = bx2 - ax;
+        const vy = by - ay;
+        const k = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1), 0, 1);
+        best = Math.min(best, Math.hypot(x - ax - vx * k, y - ay - vy * k));
+      }
+      return best;
+    };
+
+    const frame = (now) => {
+      raf = 0;
+      if (!on) return;
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(base, 0, 0, W, H);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      // traces warmed by the pointer
+      ctx.strokeStyle = col.hot;
+      ctx.lineWidth = 1.4;
+      traces.forEach((t) => {
+        const want = ptr ? clamp(1 - near(ptr[0], ptr[1], t) / 70, 0, 1) : 0;
+        t.glow += (want - t.glow) * 0.12;
+        if (t.glow < 0.02) return;
+        ctx.globalAlpha = t.glow * 0.55;
+        path(ctx, t);
+        ctx.stroke();
+        if (want > 0.6 && Math.random() < 0.02 && pulses.length < 16) spawn(t);
+      });
+      // signals
+      if (now > spawnAt && pulses.length < 9) { spawn(); spawnAt = now + 240 + Math.random() * 520; }
+      ctx.font = `500 11px ${mono}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      pulses = pulses.filter((p) => {
+        p.d += p.v * dt;
+        if (p.d >= p.t.total) { p.t.flash = now; return false; }
+        const at = (d) => pointAt(p.t, p.rev ? p.t.total - d : d);
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        for (let k = 0; k <= 6; k++) { const [x, y] = at(p.d - 34 + (34 * k) / 6); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.stroke();
+        const [x, y] = at(p.d);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = col.bg;
+        ctx.fillRect(x - 5, y - 7, 10, 14);
+        ctx.fillStyle = col.hot;
+        ctx.shadowColor = col.hot;
+        ctx.shadowBlur = 8;
+        ctx.fillText(p.bit, x, y + 0.5);
+        ctx.shadowBlur = 0;
+        return true;
+      });
+      // a via blinks when a signal lands on it
+      traces.forEach((t) => {
+        const a = 1 - (now - t.flash) / 500;
+        if (a <= 0 || !t.vias.length) return;
+        const [x, y] = t.vias[t.vias.length - 1];
+        ctx.globalAlpha = a * 0.9;
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2 + (1 - a) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    };
+    const still = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(base, 0, 0, W, H);
+    };
+    const start = () => { if (MOTION && on && !raf) { last = 0; raf = requestAnimationFrame(frame); } };
+    const rebuild = () => {
+      read();
+      if (!layout()) return;
+      pulses = [];
+      drawBase();
+      if (MOTION) start(); else still();
+    };
+
+    rebuild();
+    let rt = 0;
+    new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(rebuild, 160); }).observe(box);
+    addEventListener('themechange', () => { read(); drawBase(); if (!MOTION) still(); });
+    if (!MOTION) return;
+    let first = true;
+    new IntersectionObserver((es) => es.forEach((e) => {
+      on = e.isIntersecting;
+      if (on && first) { first = false; for (let i = 0; i < 6; i++) spawn(undefined, Math.random() * 60); }
+      start();
+    })).observe(box);
+    doc.addEventListener('visibilitychange', () => { on = !doc.hidden && box.getBoundingClientRect().bottom > 0 && box.getBoundingClientRect().top < innerHeight; start(); });
+    box.addEventListener('pointermove', (e) => { const r = box.getBoundingClientRect(); ptr = [e.clientX - r.left, e.clientY - r.top]; });
+    box.addEventListener('pointerleave', () => { ptr = null; });
+  }
+
   /* Things rise once as they arrive; the prompt book types its lines */
   function initReveal() {
     if (!MOTION) return;
@@ -995,34 +1527,211 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     }), { rootMargin: '0px 0px -12% 0px' });
     $$('[data-rise], .term, .file, .credits').forEach((el) => io.observe(el));
     $$('.term').forEach((t) => $$('.t-l', t).forEach((l, i) => l.style.setProperty('--i', i)));
+    // footlights: one step per bulb, so they come up one after another
+    const lights = $$('.lights');
+    const count = () => lights.forEach((l) => l.style.setProperty('--steps', Math.max(1, Math.ceil(l.offsetWidth / (innerWidth <= 600 ? 56 : 84)))));
+    count();
+    addEventListener('resize', count);
+    const lio = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-on');
+      lio.unobserve(e.target);
+    }), { rootMargin: '0px 0px -18% 0px' });
+    lights.forEach((l) => lio.observe(l));
     $$('.credits li').forEach((l, i) => l.style.setProperty('--i', i));
   }
 
-  /* Activities: the row that crosses the middle of the screen takes the stage on the left */
+  /* Activities: the stage on the left shows one activity at a time. Pick one from the strip under the
+     stage or from the running order, step with prev / next, or press play and the show runs itself.
+     Scrolling still works: the row that crosses the middle of the screen takes the stage. Every change
+     is a scene change: the curtain closes, the set is swapped, the curtain opens. */
   function initActivities() {
     const list = $('#acts');
     if (!list) return;
+    const sec = $('#activities');
     const rows = $$('.act-row', list);
-    const pics = $$('.stage__pic');
+    const picks = rows.map((r) => $('.act-row__pick', r));
+    const stage = $('#stage');
+    const pics = $$('.stage__pic', stage);
+    const chips = $$('.desk__chip');
+    const strip = $('.desk__strip');
     const text = $('#stage-text');
+    const count = $('#act-count');
+    const live = $('#act-live');
+    const playBtn = $('#act-play');
+    const bar = $('#stage-run');
+    const HOLD = 4200;
     const mq = matchMedia('(min-width: 56.25rem)');
-    let cur = 0;
-    const set = (i) => {
-      if (i === cur) return;
-      cur = i;
-      rows.forEach((r, k) => r.classList.toggle('is-on', k === i));
+    let vis = rows.map((_, i) => i);
+    let want = 0;
+    let shown = 0;
+    let busy = false;
+    let playing = false;
+    let timer = 0;
+    let line = 0;
+
+    const show = (i) => {
+      shown = i;
       pics.forEach((p) => p.classList.toggle('is-on', Number(p.dataset.i) === i));
       text.innerHTML = stageText(i);
       text.classList.remove('is-swap'); void text.offsetWidth; text.classList.add('is-swap');
     };
+    const change = async () => {
+      if (busy) return;
+      busy = true;
+      stage.classList.add('is-shut');
+      await wait(260);
+      show(want);
+      stage.classList.remove('is-shut');
+      await wait(380);
+      busy = false;
+      if (want !== shown) change();
+    };
+    const set = (i, force = false) => {
+      if (i === undefined || (i === want && !force)) return;
+      want = i;
+      rows.forEach((r, k) => r.classList.toggle('is-on', k === i));
+      picks.forEach((b, k) => b && b.setAttribute('aria-pressed', String(k === i)));
+      chips.forEach((c, k) => c.classList.toggle('is-on', k === i));
+      count.textContent = `${pad2(vis.indexOf(i) + 1)} / ${pad2(vis.length)}`;
+      if (want === shown) return;
+      if (MOTION) change(); else show(i);
+    };
+    // step through the activities that pass the filter
+    const step = (d) => { const j = Math.max(0, vis.indexOf(want)); set(vis[(j + d + vis.length) % vis.length]); };
+    const say = () => { live.textContent = `On stage: ${picks[want]?.textContent || ''}`; };
+
+    const run = () => {
+      bar.classList.remove('is-go'); void bar.offsetWidth; bar.classList.add('is-go');
+      clearTimeout(timer);
+      timer = setTimeout(() => { step(1); run(); }, HOLD);
+    };
+    const play = (on) => {
+      playing = on;
+      playBtn.setAttribute('aria-pressed', String(on));
+      playBtn.textContent = on ? 'stop the show' : 'play the show';
+      stage.classList.toggle('is-running', on);
+      clearTimeout(timer);
+      bar.classList.remove('is-go');
+      if (on) run();
+    };
+    bar.style.setProperty('--hold', `${HOLD}ms`);
+    const pick = (i) => { if (playing) play(false); set(i); say(); };
+    const move = (d) => { if (playing) play(false); step(d); say(); };
+
+    // the whole ticket is the button; its link still opens on its own
+    rows.forEach((r, k) => r.addEventListener('click', (e) => { if (!e.target.closest('a, .act-row__cue')) pick(k); }));
+    $$('.act-row__cue', list).forEach((b) => b.addEventListener('click', () => state.cueTo?.(Number(b.dataset.cue))));
+    chips.forEach((c, k) => c.addEventListener('click', () => pick(k)));
+    $('#act-prev').addEventListener('click', () => move(-1));
+    $('#act-next').addEventListener('click', () => move(1));
+    playBtn.addEventListener('click', () => { if (playing) play(false); else { play(true); step(1); say(); } });
+    rows.forEach((r, k) => r.addEventListener('focusin', () => { if (!playing) set(k); }));
+
+    // the type filter: tickets, the strip and the count keep to the chosen type
+    const types = $$('.afilter .chip', sec);
+    types.forEach((c) => c.addEventListener('click', () => {
+      const cat = c.dataset.acat;
+      types.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      vis = rows.map((r, i) => (cat === '*' || r.dataset.cat === cat ? i : -1)).filter((i) => i >= 0);
+      rows.forEach((r, i) => { r.hidden = !vis.includes(i); });
+      chips.forEach((ch, i) => { ch.hidden = !vis.includes(i); });
+      strip.style.setProperty('--n', vis.length);
+      if (playing) play(false);
+      line = vis[0];
+      set(vis[0], true);
+      const top = $('.act', sec).getBoundingClientRect().top;
+      if (top < 0) {
+        const y = top + scrollY - 96;
+        if (state.lenis) state.lenis.scrollTo(y, { immediate: true }); else scrollTo(0, y);
+      }
+    }));
+
+    // from a project card: put activity i on stage and bring its ticket to the reading line
+    let hold = false;
+    state.actTo = (i) => {
+      if (!rows[i]) return;
+      if (!vis.includes(i)) types.find((c) => c.dataset.acat === '*')?.click();
+      if (playing) play(false);
+      hold = true;
+      line = i;
+      set(i);
+      say();
+      const y = rows[i].getBoundingClientRect().top + scrollY - (mq.matches ? innerHeight * 0.55 - 28 : 96);
+      glide(y, () => { hold = false; picks[i]?.focus({ preventScroll: true }); });
+    };
+
+    // the show stops when it leaves the screen
+    new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting && playing) play(false); })).observe(sec);
+
+    // scrolling: only a new ticket under the middle line takes the stage, so a pick holds until you scroll on
     state.onScroll.push(() => {
-      if (!mq.matches) return;
-      const line = innerHeight * 0.55;
-      let best = 0;
-      rows.forEach((r, k) => { if (r.getBoundingClientRect().top < line) best = k; });
+      if (!mq.matches || hold) return;
+      const y = innerHeight * 0.55;
+      let best = vis[0];
+      vis.forEach((k) => { if (rows[k].getBoundingClientRect().top < y) best = k; });
+      if (best === line) return;
+      line = best;
+      if (playing) play(false);
       set(best);
     });
-    rows.forEach((r, k) => r.addEventListener('focusin', () => set(k)));
+  }
+
+  /* The header: a soft follow spot glides to the link under the pointer and rests on the section you
+     are in, and along its bottom edge the show's running time fills, a bulb for each section lit once
+     you reach it. */
+  function initNav() {
+    const nav = $('.nav');
+    const box = $('#nav-links');
+    const links = $$('a', box);
+    const secs = links.map((a) => doc.getElementById(a.getAttribute('href').slice(1)));
+    const spot = doc.createElement('span');
+    spot.className = 'nav__spot';
+    spot.setAttribute('aria-hidden', 'true');
+    box.prepend(spot);
+    const time = doc.createElement('div');
+    time.className = 'nav__time';
+    time.setAttribute('aria-hidden', 'true');
+    time.innerHTML = `<i></i>${links.map(() => '<b></b>').join('')}`;
+    nav.appendChild(time);
+    const fill = $('i', time);
+    const bulbs = $$('b', time);
+    let active = -1;
+    let hover = -1;
+    const place = () => {
+      const k = hover >= 0 ? hover : active;
+      if (k < 0 || !links[k].offsetWidth) { spot.style.opacity = '0'; return; }
+      const a = links[k];
+      spot.style.opacity = '1';
+      spot.style.transform = `translateX(${a.offsetLeft - 18}px) scaleX(${(a.offsetWidth + 36) / 100})`;
+    };
+    links.forEach((a, k) => {
+      a.addEventListener('pointerenter', () => { hover = k; place(); });
+      a.addEventListener('focus', () => { hover = k; place(); });
+      a.addEventListener('blur', () => { hover = -1; place(); });
+    });
+    box.addEventListener('pointerleave', () => { hover = -1; place(); });
+    addEventListener('resize', place);
+    const marks = secs.map(() => 0);
+    state.onScroll.push(() => {
+      const H = Math.max(1, doc.documentElement.scrollHeight - innerHeight);
+      const y = scrollY;
+      fill.style.transform = `scaleX(${clamp(y / H, 0, 1).toFixed(4)})`;
+      let k = -1;
+      secs.forEach((sct, j) => {
+        if (!sct) return;
+        const at = sct.getBoundingClientRect().top + y - innerHeight * 0.4;
+        const m = clamp(at / H, 0, 1);
+        if (Math.abs(m - marks[j]) > 0.0005) { marks[j] = m; bulbs[j].style.left = `${(m * 100).toFixed(2)}%`; }
+        const past = y >= at;
+        bulbs[j].classList.toggle('is-lit', past);
+        if (past) k = j;
+      });
+      if (k === active) return;
+      active = k;
+      links.forEach((a, j) => (j === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      place();
+    });
   }
 
   function initTheme() {
@@ -1058,7 +1767,9 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
         const t = id ? doc.getElementById(id) : null;
         if (!t && id !== 'top') return;
         e.preventDefault();
-        lenis.scrollTo(id === 'top' ? 0 : t, { offset: id === 'top' ? 0 : -72, duration: 1.2 });
+        // a pinned section keeps its own room under the bar, so it is met right at its top
+        const off = id === 'top' || t.classList.contains('is-pinned') ? 0 : -72;
+        lenis.scrollTo(id === 'top' ? 0 : t, { offset: off, duration: 1.2 });
         history.replaceState(null, '', `#${id}`);
       });
     } else {
@@ -1133,8 +1844,10 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     initWork();
     initExperiences();
     initAbout();
+    initCircuit();
     initActivities();
     initReveal();
+    initNav();
     initScroll();
     initGithubStats();
     openCurtain();

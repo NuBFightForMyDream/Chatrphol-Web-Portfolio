@@ -23,7 +23,7 @@
 #    (ข้อความหลัง # บอกว่าช่องนั้นไปโผล่ตรงไหนบนเว็บ)
 # ─────────────────────────────────────────────
 profile:
-  name: Chatrphol (Nine)                   # ชื่อตัวใหญ่หน้าแรก + เมนูด้านบน + ท้ายเว็บ
+  name: Chatrphol Ovanonchai (Nine)                   # ชื่อตัวใหญ่หน้าแรก + เมนูด้านบน + ท้ายเว็บ
   site_title: "Chatrphol's Web Portfolio"  # ชื่อบนแท็บเบราว์เซอร์ (เว้นว่าง = ใช้ชื่อ + ตำแหน่งแรก)
   greeting: Hi, I'm           # บรรทัดเล็กเหนือชื่อ
   role_prefix: "Being"                # (หน้าเว็บตอนนี้ยังไม่ได้แสดง)
@@ -65,7 +65,7 @@ socials:
 
 # ─────────────────────────────────────────────
 # 🙋 About — เกี่ยวกับฉัน
-#    บนเว็บ: Q04 · ข้อความสว่างขึ้นทีละคำตอนเลื่อน + ตัวเลขเด่นด้านล่าง
+#    บนเว็บ: Q02 · ข้อความสว่างขึ้นทีละคำตอนเลื่อน + ตัวเลขเด่นด้านล่าง
 # ─────────────────────────────────────────────
 about:
   menu: About                         # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
@@ -94,8 +94,7 @@ about:
     - number: 15                      
       suffix: "+"
       label: Activities joined
-
-    - number: 5                      
+    - number: 6                      
       label: Projects Contributed
 
 
@@ -113,6 +112,7 @@ skills:
   highlights:
     - Data Science
     - Machine Learning
+    - Credit Risk Modeling
     - Prompt Engineering
     - Critical Thinking
   items:
@@ -135,12 +135,15 @@ skills:
 
 # ─────────────────────────────────────────────
 # 💼 Projects — ผลงาน
-#    บนเว็บ: Q02 · รายการคิวด้านซ้าย เลือกทีละผลงาน / กรองตามปี (year) และหมวด (type) / ปุ่ม prev, next
+#    บนเว็บ: Q04 · รายการคิวด้านซ้ายเป็นแผงไฟคิว (เขียว = go คิวที่เล่นอยู่ / แดง = standby คิวถัดไป)
+#            เลือกทีละผลงาน / กรองตามปี (year) และหมวด (topics = category) / ปุ่ม prev, go
+#            รูปปกจะหย่อนลงมาเหมือนฉากละคร (โชว์รูปเต็มไม่ตัดขอบ) / คำในช่อง tags กดได้ จะไฮไลต์ผลงานอื่นที่ใช้คำเดียวกัน
+#            ชื่อช่องในการ์ด (project types / topics / duration / tags) แก้ได้ที่ labels ท้ายไฟล์
 #   (Activities และ Experiences ใช้ช่องเหมือนกันทุกอย่าง)
 #   title       ชื่อผลงาน (ต้องมี)
-#   category    หมวด → ปุ่มกรอง type
-#   type        ประเภท เช่น Coursework Project / Personal Project → ป้ายใต้ชื่อ
-#   year        ปี → ปุ่มกรอง year (ช่วงปี เช่น Dec 2026 - Jan 2027 นับทั้ง 2026 และ 2027)
+#   category    หมวด → ปุ่มกรอง topics + ช่อง topics ในการ์ด
+#   type        ประเภท เช่น Coursework Project / Personal Project / Extracurricular Project → ช่อง project types ในการ์ด
+#   year        ปี → ปุ่มกรอง year + ช่อง duration ในการ์ด (ช่วงปี เช่น Dec 2026 - Jan 2027 นับทั้ง 2026 และ 2027)
 #   description คำอธิบายสั้น  (อยากขึ้นบรรทัดใหม่ → ใช้  description: |  แล้วเขียนบรรทัดถัดไปย่อหน้าเข้าไป
 #               เว้น 1 บรรทัด = ย่อหน้าใหม่ / บรรทัดที่ขึ้นต้นด้วย  -  = bullet  ดูตัวอย่างใน README.md)
 #   details     คำอธิบายยาว (ใช้ใน Activities / ไม่ใส่ก็ได้)
@@ -149,85 +152,140 @@ skills:
 #   video       (หน้าเว็บตอนนี้ยังไม่ได้แสดง)
 #   link        ลิงก์ผลงานจริง → ปุ่ม View live project (ถ้าเป็นลิงก์ github.com จะกลายเป็นปุ่ม GitHub)
 #   github      ลิงก์ GitHub repo → ปุ่ม GitHub (ใส่คู่กับ link ได้ เช่น link = เว็บที่ใช้งานจริง)
-#   tags        คำกำกับ
-#   featured    (หน้าเว็บตอนนี้ยังไม่ได้ใช้)
+#   tags        คำกำกับ → ช่อง tags ในการ์ด (กดแล้วไปผลงานถัดไปที่ใช้คำเดียวกัน)
+#   activity    ผลงานนี้มาจากกิจกรรมไหน (เช่นงานแข่ง) → ใส่ชื่อให้ตรงกับ title ใน Activities
+#               การ์ดจะมีช่อง activity กดแล้วไปที่ตั๋วนั้น / ตั๋วใน Activities จะมีปุ่ม See the project กลับมาที่ผลงานนี้
+#               ตัวอย่าง:  type: Extracurricular Project
+#                         activity: AIEI Hackathon
+#               มาจากหลายกิจกรรม → activity: [AIHack Financial 2025 , AIHack Financial 2026]
+#   featured    true = ผลงานเด่น → ดาว ★ ในรายการคิว + ป้าย Featured บนการ์ด
 # ─────────────────────────────────────────────
 projects:
   menu: Projects                      # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
   title: Projects I've worked on
-  subtitle: There are 5 projects contributed since I studied Chulalongkorn University (Including Coursework Projects & Personal Projects)
+  subtitle: Coursework, personal and extracurricular projects I've built since starting at Chulalongkorn University.
   items:
+
+    - title: LendRisk · Credit Risk Modeling & Portfolio Management
+      category: Credit Risk Modeling
+      type: Personal Project
+      year: Dec 2026
+      description: |
+        End-to-end credit risk modeling on Lending Club loan data.
+        - Engineered features such as debt-to-income, expected credit loss and probability of default
+        - Built a WoE/IV scorecard, estimated LGD and EAD, and backtested losses on 2015 loans
+        - Simulated cutoffs and stress-tested the portfolio, shown in Streamlit
+      image: "images/projects/LendRisk_Cover.png"
+      link: "https://github.com/NuBFightForMyDream/LendRisk_CreditRiskModeling_LendingClubLoanData"
+      tags: [Junior , Python , pandas , scikit-learn , Streamlit , Credit Risk]
+      featured: true
+
+    - title: AgriGuard · Web App for dealing with unfair legal disputes
+      category: Web Development
+      type: Extracurricular Project
+      year: Nov 2026
+      description: |
+        A full-stack prototype for farmers, built for CU LegalTech Year 8.
+        - Next.js, FastAPI and PostgreSQL, with AI features powered by Claude Sonnet 5.5
+        - Designed the pitch deck and worked on legal and business feasibility
+      image: "images/projects/CULGT8_ReLaw_AgriGuard.jpg"
+      activity: Chula LegalTech Year 8          # ตั๋วใน Activities ที่ผลงานนี้มาจาก
+      link: "https://github.com/NuBFightForMyDream/AgriGuard_CULegalTechYr8_ReLaw"
+      tags: [Junior , Next.js , FastAPI , PostgreSQL , AI-Assisted , LegalTech]
+
+    - title: Predictive Cooling Optimization for Data Center
+      category: Agentic AI
+      type: Coursework Project
+      year: Nov 2026
+      description: |
+        Cutting cooling power in a simulated data center, for 2110582 AI and Its Applications.
+        - Combined Model Predictive Control (MPC) with Gradient Boosting
+        - Worked with a 5-agent LangGraph workflow, results shown in Streamlit
+      image: "images/projects/2110582_AI_Apps_Project_Cover.png"
+      link: "https://github.com/Chatrphol-Chula-Coursework/2110582_AIApps_Project_PredictiveCoolingForDataCenter"
+      tags: [Junior , Python , pandas , Streamlit , LangGraph , AI-Assisted]
+
+    - title: Bangkok Sustainability with Green Space & PM2.5 Factors
+      category: Data Analytics
+      type: Coursework Project
+      year: Nov 2026
+      description: |
+        Analytics on Bangkok's green space and PM2.5, for 2107540 Data Science for Environmental Engineering.
+        - Designed a SQLite schema, then cleaned and merged the data with pandas
+        - Explored it with descriptive statistics and visualized insights in Matplotlib
+      image: "images/projects/2107540_DataSciEnvi_Project_Cover.png"
+      link: "https://github.com/Chatrphol-Chula-Coursework/2107540_DataSciEnvi_Project_BangkokSustainability"
+      tags: [Junior , Python , SQL , SQLite , pandas , Matplotlib]
+
     - title: Predicting Water Turbidity with Total Suspended Solids Concentration
       category: Machine Learning
       type: Coursework Project
       year: Oct - Nov 2026
-      description: Do machine learning process with ensemble learning models (XGBoost , Random Forest) and other models (Linear Regression , Multi Layer Perceptron) 
-        to predict water turbidity with TSS value , also having visualizer web for Data visualization.
+      description: |
+        Predicting water turbidity from TSS, for 2107541 Machine Learning for Environmental Applications.
+        - Cleaned 600k rows down to 128k and trained 4 models, including XGBoost and Random Forest
+        - Evaluated with R² and GroupKFold, tuned with RandomizedSearchCV, and built a web visualizer
       image: "images/projects/2107541_MLEnvi_Project_Cover.png"
-      link: "https://github.com/NuBFightForMyDream/2107541_MLEnvi_Project_PredictingWaterTurbidityWithTSS"
-      tags: [Junior , Python , Machine Learning , Scikit-Learn]
-      featured: false
+      link: "https://github.com/Chatrphol-Chula-Coursework/2107541_MLEnvi_Project_PredictingWaterTurbidity"
+      tags: [Junior , Python , pandas , scikit-learn , XGBoost , Machine Learning]
+      featured : true
 
-    - title: Optimizing Cooling System for Data Center with AI Agents
-      category: Agentic AI
-      type: Coursework Project
-      year: Sept - Dec 2026
-      description: In progress
-      image: "images/projects/2110582_AI_Apps_Project_Cover.png"
-      link: "https://github.com/NuBFightForMyDream/2110582_AI_and_Its_Applications_CEDT"
-      tags: [Junior , Python , AI Agents , Machine Learning]
-      featured: false
+    - title: AIHack 2026 · Predicting Unsecured Loan Customers
+      category: Credit Risk Modeling
+      type: Extracurricular Project
+      year: Nov 2025 & Nov 2026
+      description: |
+        Credit risk models for AIHack 2025 and 2026, with a Participation Award in 2025.
+        - Engineered features such as debt-to-income, EBITDA and probability of default
+        - Built a WoE/IV scorecard, validated with AUC, Gini, KS and PSI
+        - Set portfolio decisions with stress testing and a TFRS 9 cut-off strategy
+      image: "images/activities/aihack_2025.png"
+      activity: [AIHack Financial 2025 , AIHack Financial 2026]   # ลิงก์ได้หลายตั๋ว
+      tags: [Sophomore , Junior , Python , scikit-learn , Credit Risk]
+      featured : true
 
     - title: PotionMixie
       category: Object Oriented Programming
       type: Coursework Project
       year: May 2026
-      description: 2D Interactive Game with concept of Java Object-Oriented Programming and JavaFX GUI.
+      description: |
+        A 2D potion-mixing game, the final project for 2110215 Programming Methodology.
+        - Designed around Java object-oriented programming
+        - Built the interface in JavaFX
       image: "images/projects/2110215_progmeth.png"
-      link: "https://github.com/NuBFightForMyDream/2110215_ProgMeth_FinalProject_PotionMixie"
-      tags: [Sophomore , Java , GUI]
+      link: "https://github.com/Chatrphol-Chula-Coursework/2110215_ProgMeth_FinalProject_PotionMixie"
+      tags: [Sophomore , Java , JavaFX , OOP]
 
-    - title: Intania Department Selection 2025
-      category: Python
-      type : Personal Project
-      year: Mar 2025
-      description: Streamlit Web Application program (made with pure Python) to predict probability of getting expected department. 1,500++ Views on this website.
+    - title: CUEE Camp III Website
+      category: Web Development
+      type: Extracurricular Project
+      year: Oct - Dec 2025
+      description: |
+        The CUEE Camp III website for Chula's Department of Electrical Engineering.
+        - Built the static front end with HTML, CSS, JavaScript and Bootstrap
+        - Helps secondary school students find Electrical Engineering topics they like
+      image: "images/activities/cuee_camp_iii.png"
+      link: "https://github.com/NuBFightForMyDream/CUEE_Camp_III_Website"
+      activity: CUEE Camp III Website
+      tags: [Sophomore , HTML/CSS/JavaScript , Bootstrap , Front-End]
+
+    - title: Intania Department Calculator 2025
+      category: Python Programming
+      type: Personal Project
+      year: May - Jul 2025
+      description: |
+        My first web app: helps 750+ Intania freshmen estimate their chance of getting their chosen department.
+        - Turned the selection system into a simple statistical formula with NumPy
+        - Built with Python and Streamlit, reaching 1,500+ views
       image: "images/projects/intania_dept_selection_2025.png"
       link: "https://github.com/NuBFightForMyDream/Intania_Department_Calculator_2025"
-      tags: [Freshmen , Python , Pandas , Streamlit]
-
-
-    - title: Bangkok Sustainability with Green Space per Capita & PM2.5 Factors
-      category: Data Analytics
-      type : Coursework Project
-      year: November 2026
-      description: Import data into  SQLite database with SQL Command , Clean Dataframe and do data analytics , Visualize data to see environmental insights.
-      image: "images/projects/2107540_DataSciEnvi_Project_Cover.png"
-      link: "https://github.com/NuBFightForMyDream/2107540_DataSciEnvi_Project_BangkokSustainability"
-      tags: [Junior , Python , SQL , Data Analytics , Data Visualization]
-
-    - title: Self Project 1 (Deep Learning)
-      category: [Machine Learning]
-      type : Personal Project
-      year: Dec 2026 - Jan 2027
-      description: In progress
-      image: ""
-      link: ""
-      tags: [Junior , Python , Scikit-Learn , PyTorch]
-
-    - title: Self Project 2 (RAG/LLM)
-      category: [AI]
-      type : Personal Project
-      year: Dec 2026 - Feb 2027
-      description: In progress
-      image: ""
-      link: ""
-      tags: [Junior , Python , LangChain , PostgreSQL]
-  
+      tags: [Freshmen , Python , Streamlit , NumPy]
 
 # ─────────────────────────────────────────────
 # 🏕️ Activities — กิจกรรม
-#    บนเว็บ: Q06 · รายการด้านขวา เลื่อนถึงอันไหน เวทีด้านซ้ายจะโชว์รูป + รายละเอียดของอันนั้น
+#    บนเว็บ: Q06 · เวทีด้านซ้าย + ตั๋วด้านขวา กรองตาม type (category) / เลือกจากแถบรูปใต้เวที / คลิกตั๋ว / ปุ่ม prev, next / ปุ่ม play the show
+#            team = บทบาท แสดงเป็นป้าย tag ทีละอัน
+#            เปลี่ยนทีไรม่านปิดแล้วเปิดใหม่ เลื่อนหน้าจอถึงอันไหน เวทีก็โชว์อันนั้น
 #   ใส่ช่องได้เหมือน Projects ทุกอย่าง + เพิ่ม
 #   category    เลือก 1 อัน: Volunteering / Competitions / Extracurricular → โชว์ข้างปี
 #   team        ฝ่ายที่อยู่ → โชว์เป็นป้ายใต้ชื่อ (หลายฝ่ายใส่แบบ  team: [Academic Affairs, Registration Affairs])
@@ -236,7 +294,7 @@ activities:
   menu: Activities                    # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
   title: Activities I've joined
   subtitle: So many activites I've done since High-School. 
-  categories: [Volunteering, Competitions, Extracurricular]   # (หน้าเว็บตอนนี้ไม่มีปุ่มกรองใน Activities)
+  categories: [Volunteering, Competitions, Extracurricular]   # ปุ่มกรอง type เหนือรายการ (เรียงตามลำดับนี้)
   items:
 
     ## ------------------- Volunteering -------------------
@@ -377,7 +435,8 @@ activities:
 
 # ─────────────────────────────────────────────
 # 💼 Experiences — ประสบการณ์ทำงาน / ชมรม / ฝึกงาน
-#    บนเว็บ: Q03 · แต่ละฉากเปิดออกจากวงกลมตอนเลื่อน + ปุ่มวงกลมไว้กระโดดไปแต่ละฉาก
+#    บนเว็บ: Q05 · ตัดฉากแบบหนัง มี slate (กระดานตบ) ตบก่อนตัดเข้าแต่ละฉาก + กรอบไฟแบบป้าย tools รอบรายละเอียด
+#            + ปุ่มวงกลมไว้กระโดดไปแต่ละฉาก (title, year, category ขึ้นบน slate ด้วย)
 #   ใส่ช่องได้เหมือน Projects ทุกอย่าง (category โชว์มุมขวาของฉาก เช่น Internship / Part-time / Clubs)
 # ─────────────────────────────────────────────
 experiences:
@@ -395,7 +454,7 @@ experiences:
     - title: Teaching Assistant at Dept. of Computer Engineering
       category: Part-Time
       year: August 2025 - July 2026
-      description: Answering questions, Grading Scores and Clarify students' doubt about coding. (Courses 2110101 Comp Prog , 2110211 Comp Eng Ess , 2190101 ISE Comp Prog)
+      description: Answering questions, Grading Scores and Clarify students' doubt about coding. 
       image: "images/experiences/ta_comp_prog.jpg"
       tags: [Sophomore , Programming , Python]
 
@@ -416,7 +475,11 @@ experiences:
 
 # ─────────────────────────────────────────────
 # 🎓 Education — การศึกษา (เรียงจากล่าสุดไปเก่าสุด)
-#    บนเว็บ: Q05 · สมุดคิว (prompt book) ที่พิมพ์ออกมาทีละบรรทัด
+#    บนเว็บ: Q03 · สมุดคิว (prompt book) ที่พิมพ์ออกมาทีละบรรทัด บนพื้นหลังแผงวงจรที่มีเลข 0/1 วิ่งตามลายวงจร
+#            ชิปกลางแผงเขียนชื่อเล่นในวงเล็บของ profile.name (เช่น Nine) ถ้าไม่มีวงเล็บ ชิปจะว่าง
+#   detail      รายละเอียด (อยากขึ้นบรรทัดใหม่ → ใช้  detail: |  แล้วเขียนบรรทัดถัดไปย่อหน้าเข้าไป แต่ละบรรทัดจะเป็น # บรรทัดใหม่)
+#   link        ปุ่มใต้รายละเอียด (ไม่ใส่ = ไม่มีปุ่ม) ใส่ได้ทั้ง URL เช่น https://... หรือ #work = เลื่อนไปที่ Projects
+#   link_text   คำบนปุ่ม (ไม่ใส่ = View coursework)
 # ─────────────────────────────────────────────
 education:
   menu: Education                     # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
@@ -424,9 +487,11 @@ education:
   items:
     - period: January 2026 - Present
       title: Junior Computer Engineering Student 💻
-      gpax : Expected 2.75
+      gpax : Expected 2.58
       place: Chulalongkorn University
-      detail: Transferred into Computer Engineering to focus on software, data science and machine learning.
+      detail: Transferred into Computer Engineering to focus on data science and machine learning and skills related to future careers.
+      link: "https://github.com/Chatrphol-Chula-Coursework"  
+      link_text: View my coursework
 
     - period: August 2024 - December 2025
       title: Electrical Engineering Student ⚡️
@@ -458,7 +523,7 @@ labels:
   nav_button: Let's talk              # ปุ่มบนเมนูด้านบน + หัวข้อส่วนติดต่อ
   menu_button: Scenes                 # (หน้าเว็บตอนนี้ยังไม่ได้ใช้)
   all: All                            # ปุ่มกรอง "ทั้งหมด" ใน Projects
-  featured: Featured                  # (หน้าเว็บตอนนี้ยังไม่ได้ใช้)
+  featured: Featured                  # ป้ายบนการ์ด Projects ที่ใส่ featured: true
   open_project: View                  # ลิงก์ในรายการ Activities / Experiences (เมื่อมี link)
   visit_project: View live project    # ปุ่มผลงานจริงใน Projects (เมื่อมี link ที่ไม่ใช่ GitHub)
   watch_video: Watch video            # (หน้าเว็บตอนนี้ยังไม่ได้ใช้)
@@ -466,3 +531,10 @@ labels:
   download_resume: Download resume    # ปุ่มดาวน์โหลด Resume (เมื่อมี resume)
   back_to_top: Back to top            # ปุ่มท้ายเว็บ
   gpax: GPAX                          # ป้ายเกรดเฉลี่ยในส่วน Education (เมื่อมี gpax)
+  view_coursework: View coursework    # ปุ่มใน Education เมื่อใส่ link แต่ไม่ใส่ link_text
+  meta_type: project types            # ชื่อช่องในการ์ด Projects: ประเภทผลงาน (type)
+  meta_category: topics               # ชื่อช่องในการ์ด Projects: หมวด (category)
+  meta_when: duration                 # ชื่อช่องในการ์ด Projects: ช่วงเวลาที่ทำ (year)
+  meta_stack: tags                     # ชื่อช่องในการ์ด Projects: เครื่องมือ / คำกำกับ (tags)
+  meta_activity: activity             # ชื่อช่องในการ์ด Projects: กิจกรรมที่ผลงานนี้มาจาก (activity)
+  see_project: See the project        # ปุ่มบนตั๋ว Activities ที่พากลับไปที่ผลงาน (เมื่อมีผลงานใส่ activity ตรงกัน)
