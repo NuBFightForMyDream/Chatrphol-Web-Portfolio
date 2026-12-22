@@ -239,7 +239,7 @@ projects:
         - Engineered features such as debt-to-income, EBITDA and probability of default
         - Built a WoE/IV scorecard, validated with AUC, Gini, KS and PSI
         - Set portfolio decisions with stress testing and a TFRS 9 cut-off strategy
-      image: "images/activities/aihack_2025.png"
+      image: "images/activities/aihack_2026.png"
       activity: [AIHack Financial 2025 , AIHack Financial 2026]   # ลิงก์ได้หลายตั๋ว
       tags: [Sophomore , Junior , Python , scikit-learn , Credit Risk]
       featured : true
@@ -512,7 +512,6 @@ education:
 # ─────────────────────────────────────────────
 footer:
   text: Wanna know more about me? Feel free to contact me via   # ข้อความใต้ Let's talk
-
 
 # ─────────────────────────────────────────────
 # 🏷️ ข้อความเล็กๆ บนปุ่มและป้ายต่างๆ (อยากเปลี่ยนคำไหน แก้ตรงนี้)
