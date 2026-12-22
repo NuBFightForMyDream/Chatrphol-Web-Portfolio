@@ -19,38 +19,38 @@
 
 # ─────────────────────────────────────────────
 # 👤 ข้อมูลส่วนตัว — แก้ตรงนี้ที่เดียว ใช้ทั้งเว็บ
-#    บนเว็บ: ฉากที่ 1 หน้าแรก (ม่านเวที → เปิดม่านเจอสปอตไลต์) + ท้ายเว็บ
+#    บนเว็บ: หน้าแรก (ชื่อ + รูปที่วาดขึ้นจากเลข 0/1) + ท้ายเว็บ
 #    (ข้อความหลัง # บอกว่าช่องนั้นไปโผล่ตรงไหนบนเว็บ)
 # ─────────────────────────────────────────────
 profile:
-  name: Chatrphol (Nine)                   # ชื่อตัวใหญ่หน้าแรก + ท้ายเว็บ + กระดานสเลท
+  name: Chatrphol (Nine)                   # ชื่อตัวใหญ่หน้าแรก + เมนูด้านบน + ท้ายเว็บ
   site_title: "Chatrphol's Web Portfolio"  # ชื่อบนแท็บเบราว์เซอร์ (เว้นว่าง = ใช้ชื่อ + ตำแหน่งแรก)
   greeting: Hi, I'm           # บรรทัดเล็กเหนือชื่อ
-  role_prefix: "Being"                # คำหน้าตำแหน่งที่พิมพ์สลับ เช่น  I'm a [Creative Designer]
-  roles:                              # ตำแหน่ง/สิ่งที่ทำ → พิมพ์สลับกันหน้าแรก + รายการในส่วน About (ใส่กี่อันก็ได้)
+  role_prefix: "Being"                # (หน้าเว็บตอนนี้ยังไม่ได้แสดง)
+  roles:                              # ตำแหน่ง/สิ่งที่ทำ (หน้าเว็บตอนนี้ยังไม่ได้แสดง)
     - Computer Engineering Student 💻
     - Electrical Engineering Student ⚡️
     - Tech Enthusiast 🧑🏼‍💻
     - Problem Solver 🧠
     - Stage Crew 🎭
-  intro: Currently a Junior Computer Engineering student at Chulalongkorn University. Transferred major from Electrical Engineering. Looking for Internship.  # ย่อหน้าแนะนำตัวหน้าแรก (ขึ้นหลังม่านเปิด)
-  photo: "images/profile_pic.jpg"                           # รูปในวงสปอตไลต์หน้าแรก + รูปขาวดำในส่วน About (เว้นว่าง = ใช้ตัวอักษรแรกของชื่อ)
-  location: Bangkok, Thailand         # โชว์ในส่วน About
-  email: chatrphol.nine@gmail.com           # ท้ายเว็บ + ส่วน About (เว้นว่าง = ซ่อนปุ่มอีเมล)
+  intro: Currently a Junior Computer Engineering student at Chulalongkorn University. Transferred major from Electrical Engineering. Looking for Internship.  # ย่อหน้าแนะนำตัวหน้าแรก
+  photo: "images/profile_pic.jpg"                           # รูปหน้าแรก (ใช้รูปพื้นหลังขาว เว็บจะตัดพื้นหลังให้เอง) + รูปเล็กในส่วน About
+  location: Bangkok, Thailand         # หน้าแรก (now playing in …) + นาฬิกาเวลาท้องถิ่น + ท้ายเว็บ
+  email: chatrphol.nine@gmail.com           # ปุ่ม Get in touch + ส่วนติดต่อ + ท้ายเว็บ (เว้นว่าง = ซ่อนปุ่มอีเมล)
   resume: ""                          # ลิงก์ Resume/CV เช่น images/resume.pdf (เว้นว่าง = ไม่มีปุ่มดาวน์โหลด)
-  available: true                     # true = โชว์ป้ายไฟเขียวหน้าแรก  /  false = ซ่อนป้าย
-  available_text: Currently learning new skills   # ข้อความบนป้ายไฟเขียว
+  available: true                     # true = โชว์ไฟสถานะ (status) หน้าแรก  /  false = ซ่อน
+  available_text: Currently learning new skills   # ข้อความข้างไฟสถานะ
 
 
 # ─────────────────────────────────────────────
 # 🎨 สีของเว็บ = สีฟิลเตอร์ไฟเวที 2 สี (รหัสสี เลือกได้ที่ https://htmlcolorcodes.com)
 # ─────────────────────────────────────────────
 theme:
-  accent: "#bc97dd"                   # สีหลัก → ปุ่ม, เมนู, ตัวเลข, ไฮไลต์
-  accent2: "#f5ae72"                  # สีแสงไฟ → สปอตไลต์, ไฟในโรง, ดาว (ใช้เป็นแสงเท่านั้น)
+  accent: "#bc97dd"                   # (หน้าเว็บตอนนี้ยังไม่ได้ใช้)
+  accent2: "#f5ae72"                  # สีหลักของเว็บ → ปุ่ม, ไฟ, เลขคิว, ไฮไลต์
 
 # ─────────────────────────────────────────────
-# 🔗 โซเชียล (โชว์หน้าแรกหลังม่านเปิด + ท้ายเว็บ / ช่องไหน url ว่างจะไม่แสดง)
+# 🔗 โซเชียล (โชว์ในส่วน About + ส่วนติดต่อ + ท้ายเว็บ / ช่องไหน url ว่างจะไม่แสดง)
 # ─────────────────────────────────────────────
 socials:
   - name: GitHub
@@ -65,10 +65,10 @@ socials:
 
 # ─────────────────────────────────────────────
 # 🙋 About — เกี่ยวกับฉัน
-#    บนเว็บ: ฉากที่ 2 · แบบสูจิบัตรละคร (ข้อความ + รูปขาวดำ + roles) และตัวเลขเด่นด้านล่าง
+#    บนเว็บ: Q04 · ข้อความสว่างขึ้นทีละคำตอนเลื่อน + ตัวเลขเด่นด้านล่าง
 # ─────────────────────────────────────────────
 about:
-  menu: About                         # ชื่อในเมนู Scenes (มุมขวาล่าง) และบนกล่องคิว
+  menu: About                         # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
   title: Get to know me a little more
   # ข้อความยาว: เว้น 1 บรรทัด = ขึ้นย่อหน้าใหม่ (ทุกบรรทัดต้องย่อหน้าเข้าไป 4 ช่องเหมือนตัวอย่าง)
   text: |
@@ -79,7 +79,7 @@ about:
     My outside-tech interests are Drama Arts 🎭, Environmental Sciences 🌱 and Cooking Reality Show 📽️.
 
 
-  # ตัวเลขเด่นๆ (วิ่งนับขึ้นตอนเลื่อนมาถึง)
+  # ตัวเลขเด่นๆ
   #   github: contributions  → ดึงยอด contributions 12 เดือนล่าสุด (เลขเดียวกับหน้าโปรไฟล์ GitHub) อัตโนมัติ
   #   github: repos          → ดึงจำนวน repository สาธารณะจาก GitHub อัตโนมัติ
   #   (ใช้บัญชี GitHub จากลิงก์ในส่วน socials / number คือตัวเลขสำรองถ้าดึงไม่สำเร็จ)
@@ -101,13 +101,13 @@ about:
 
 # ─────────────────────────────────────────────
 # 🛠️ Skills / Tools
-#    บนเว็บ: ฉากที่ 4 · กระดานสเลท ทุกครั้งที่เลื่อนจะตัดเป็น take ใหม่ทีละเครื่องมือ
-#   highlights  ทักษะเด่น → ป้ายเทปบนพื้นเวทีรอบรูปหน้าแรก (สูงสุด 4 อัน)
-#   items       เครื่องมือที่ใช้ → take บนกระดานสเลท + รายการพร้อมโลโก้ (ใส่กี่อันก็ได้ / ชื่อซ้ำจะโชว์ครั้งเดียว)
+#    บนเว็บ: Q01 · ป้ายโรงละครมีหลอดไฟ โลโก้เครื่องมือวิ่งผ่าน
+#   highlights  ทักษะเด่น → ป้าย in the spotlight ใต้ป้ายโรงละคร
+#   items       เครื่องมือที่ใช้ → โลโก้ + ชื่อบนป้าย (ใส่กี่อันก็ได้ / ชื่อซ้ำจะโชว์ครั้งเดียว)
 #               โลโก้: ใส่ไฟล์ assets/icons/skills/<ชื่อ>.svg เช่น Docker → docker.svg, C++ → cplusplus.svg
 # ─────────────────────────────────────────────
 skills:
-  menu: Skills & Tools # ชื่อในเมนู Scenes (มุมขวาล่าง) และบนกล่องคิว
+  menu: Skills & Tools # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
   title: Tools I work with
   subtitle: Learning by doing, not just copying.
   highlights:
@@ -135,24 +135,25 @@ skills:
 
 # ─────────────────────────────────────────────
 # 💼 Projects — ผลงาน
-#    บนเว็บ: ฉากที่ 6 · หน้าจอค้างไว้แล้วผลงานเลื่อนผ่านในแนวนอน กดการ์ดเพื่อดูรายละเอียด
+#    บนเว็บ: Q02 · รายการคิวด้านซ้าย เลือกทีละผลงาน / กรองตามปี (year) และหมวด (type) / ปุ่ม prev, next
 #   (Activities และ Experiences ใช้ช่องเหมือนกันทุกอย่าง)
 #   title       ชื่อผลงาน (ต้องมี)
-#   category    หมวด → ใช้ทำปุ่มกรอง
+#   category    หมวด → ปุ่มกรอง type
 #   type        ประเภท เช่น Coursework Project / Personal Project → ป้ายใต้ชื่อ
-#   year        ปี
+#   year        ปี → ปุ่มกรอง year (ช่วงปี เช่น Dec 2026 - Jan 2027 นับทั้ง 2026 และ 2027)
 #   description คำอธิบายสั้น  (อยากขึ้นบรรทัดใหม่ → ใช้  description: |  แล้วเขียนบรรทัดถัดไปย่อหน้าเข้าไป
 #               เว้น 1 บรรทัด = ย่อหน้าใหม่ / บรรทัดที่ขึ้นต้นด้วย  -  = bullet  ดูตัวอย่างใน README.md)
-#   details     คำอธิบายยาว ตอนกดเปิดดู (ไม่ใส่ก็ได้)
-#   image       รูปปก (ไม่ใส่ เว็บจะทำปกตัวอักษรแบบใบปิดละครให้เอง)
-#   gallery     รูปเพิ่มเติมตอนกดเปิดดู (ใส่กี่รูปก็ได้)
-#   video       ลิงก์ YouTube (ไม่ใส่ก็ได้)
-#   link        ลิงก์ไปดูผลงานจริง
+#   details     คำอธิบายยาว (ใช้ใน Activities / ไม่ใส่ก็ได้)
+#   image       รูปปก (ไม่ใส่ เว็บจะทำปกตัวอักษรให้เอง)
+#   gallery     (หน้าเว็บตอนนี้ยังไม่ได้แสดง)
+#   video       (หน้าเว็บตอนนี้ยังไม่ได้แสดง)
+#   link        ลิงก์ผลงานจริง → ปุ่ม View live project (ถ้าเป็นลิงก์ github.com จะกลายเป็นปุ่ม GitHub)
+#   github      ลิงก์ GitHub repo → ปุ่ม GitHub (ใส่คู่กับ link ได้ เช่น link = เว็บที่ใช้งานจริง)
 #   tags        คำกำกับ
-#   featured    true = การ์ดกว้างพิเศษ + ป้าย Featured
+#   featured    (หน้าเว็บตอนนี้ยังไม่ได้ใช้)
 # ─────────────────────────────────────────────
 projects:
-  menu: Projects                      # ชื่อในเมนู Scenes (มุมขวาล่าง) และบนกล่องคิว
+  menu: Projects                      # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
   title: Projects I've worked on
   subtitle: There are 5 projects contributed since I studied Chulalongkorn University (Including Coursework Projects & Personal Projects)
   items:
@@ -226,16 +227,16 @@ projects:
 
 # ─────────────────────────────────────────────
 # 🏕️ Activities — กิจกรรม
-#    บนเว็บ: ฉากที่ 7 · รายการเครดิตแบบละคร ไฟสปอตส่องทีละรายการ + รูปในกรอบด้านซ้าย กดดูรายละเอียดได้
+#    บนเว็บ: Q06 · รายการด้านขวา เลื่อนถึงอันไหน เวทีด้านซ้ายจะโชว์รูป + รายละเอียดของอันนั้น
 #   ใส่ช่องได้เหมือน Projects ทุกอย่าง + เพิ่ม
-#   category    เลือก 1 อัน: Volunteering / Competitions / Extracurricular → ใช้ทำปุ่มกรอง
+#   category    เลือก 1 อัน: Volunteering / Competitions / Extracurricular → โชว์ข้างปี
 #   team        ฝ่ายที่อยู่ → โชว์เป็นป้ายใต้ชื่อ (หลายฝ่ายใส่แบบ  team: [Academic Affairs, Registration Affairs])
 # ─────────────────────────────────────────────
 activities:
-  menu: Activities                    # ชื่อในเมนู Scenes (มุมขวาล่าง) และบนกล่องคิว
+  menu: Activities                    # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
   title: Activities I've joined
   subtitle: So many activites I've done since High-School. 
-  categories: [Volunteering, Competitions, Extracurricular]   # ปุ่มกรองที่โชว์เสมอ (หมวดที่ยังไม่มีกิจกรรมจะเป็นสีจาง)
+  categories: [Volunteering, Competitions, Extracurricular]   # (หน้าเว็บตอนนี้ไม่มีปุ่มกรองใน Activities)
   items:
 
     ## ------------------- Volunteering -------------------
@@ -376,11 +377,11 @@ activities:
 
 # ─────────────────────────────────────────────
 # 💼 Experiences — ประสบการณ์ทำงาน / ชมรม / ฝึกงาน
-#    บนเว็บ: ฉากที่ 5 · แถวรายการเรียบๆ (มีรูปเล็กถ้าใส่ image) กดดูรายละเอียดได้
-#   ใส่ช่องได้เหมือน Projects ทุกอย่าง (category ใช้ทำปุ่มกรอง เช่น Internship / Part-time / Clubs)
+#    บนเว็บ: Q03 · แต่ละฉากเปิดออกจากวงกลมตอนเลื่อน + ปุ่มวงกลมไว้กระโดดไปแต่ละฉาก
+#   ใส่ช่องได้เหมือน Projects ทุกอย่าง (category โชว์มุมขวาของฉาก เช่น Internship / Part-time / Clubs)
 # ─────────────────────────────────────────────
 experiences:
-  menu: Experiences                   # ชื่อในเมนู Scenes (มุมขวาล่าง) และบนกล่องคิว
+  menu: Experiences                   # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
   title: Clubs & work experience
   subtitle: Click any item to see the details.
   items:
@@ -415,10 +416,10 @@ experiences:
 
 # ─────────────────────────────────────────────
 # 🎓 Education — การศึกษา (เรียงจากล่าสุดไปเก่าสุด)
-#    บนเว็บ: ฉากที่ 3 · หน้าจอค้างไว้แล้วเปลี่ยนทีละช่วงตามเส้นเชือกด้านข้าง
+#    บนเว็บ: Q05 · สมุดคิว (prompt book) ที่พิมพ์ออกมาทีละบรรทัด
 # ─────────────────────────────────────────────
 education:
-  menu: Education                     # ชื่อในเมนู Scenes (มุมขวาล่าง) และบนกล่องคิว
+  menu: Education                     # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
   title: My learning journey so far
   items:
     - period: January 2026 - Present
@@ -442,10 +443,10 @@ education:
 
 # ─────────────────────────────────────────────
 # 🔚 Footer — ท้ายเว็บ (ม่านปิด / Curtain call)
-#    บนเว็บ: ฉากสุดท้าย · ไฟในโรงสว่างขึ้น + ชื่อ + อีเมล + โซเชียล + Resume
+#    บนเว็บ: Q07 Curtain call · Let's talk + รายชื่อช่องทางติดต่อ + ท้ายเว็บมีไฟ footlights
 # ─────────────────────────────────────────────
 footer:
-  text: Wanna know more about me? Feel free to contact me via   # ข้อความเล็กเหนือชื่อตอนจบ
+  text: Wanna know more about me? Feel free to contact me via   # ข้อความใต้ Let's talk
 
 
 # ─────────────────────────────────────────────
@@ -454,13 +455,13 @@ footer:
 labels:
   view_work: View my work             # ปุ่มหลักหน้าแรก
   contact_me: Get in touch            # ปุ่มรองหน้าแรก (กดแล้วเปิดอีเมล)
-  nav_button: Let's talk              # ปุ่มในกล่องเมนูมุมขวาล่าง (กดแล้วไปส่วนติดต่อ / เปิดอีเมล)
-  menu_button: Scenes                 # ปุ่มเปิดรายการส่วนต่างๆ ในกล่องเมนูมุมขวาล่าง
-  all: All                            # ปุ่มกรอง "ทั้งหมด" ใน Projects / Activities / Experiences
-  featured: Featured                  # ป้ายบนการ์ดที่ featured: true
-  open_project: View                  # คำบนการ์ดผลงาน (กดแล้วเปิดรายละเอียด)
-  visit_project: View live project    # ปุ่มในหน้ารายละเอียดผลงาน (เมื่อมี link)
-  watch_video: Watch video            # ปุ่มดูวิดีโอ (เมื่อ video ไม่ใช่ YouTube)
+  nav_button: Let's talk              # ปุ่มบนเมนูด้านบน + หัวข้อส่วนติดต่อ
+  menu_button: Scenes                 # (หน้าเว็บตอนนี้ยังไม่ได้ใช้)
+  all: All                            # ปุ่มกรอง "ทั้งหมด" ใน Projects
+  featured: Featured                  # (หน้าเว็บตอนนี้ยังไม่ได้ใช้)
+  open_project: View                  # ลิงก์ในรายการ Activities / Experiences (เมื่อมี link)
+  visit_project: View live project    # ปุ่มผลงานจริงใน Projects (เมื่อมี link ที่ไม่ใช่ GitHub)
+  watch_video: Watch video            # (หน้าเว็บตอนนี้ยังไม่ได้ใช้)
   send_email: Send me an email        # ปุ่มท้ายเว็บ
   download_resume: Download resume    # ปุ่มดาวน์โหลด Resume (เมื่อมี resume)
   back_to_top: Back to top            # ปุ่มท้ายเว็บ

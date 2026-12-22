@@ -3,48 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Chatrphol's Web Portfolio</title>
-  <meta name="description" content="Chatrphol's Web Portfolio">
-  <meta name="theme-color" content="#0d0c0e">
+  <title>Chatrphol’s Web Portfolio</title>
+  <meta name="description" content="Chatrphol’s Web Portfolio">
+  <meta name="theme-color" content="#0e0d0c">
   <link rel="icon" id="favicon" href="data:,">
+  <script>
+    /* before first paint: JS, theme and motion flags, and the first-visit loader */
+    (function () {
+      var r = document.documentElement, c = r.classList;
+      c.add('js');
+      try { if (localStorage.getItem('theme') === 'light') c.add('light'); } catch (e) {}
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { c.add('rm'); return; }
+      c.add('motion');
+      try { if (sessionStorage.getItem('intro-seen') !== '1') { sessionStorage.setItem('intro-seen', '1'); c.add('intro'); } } catch (e) {}
+    })();
+  </script>
 
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/vendor/scrollcraft.css">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@300,400,500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500&display=swap">
+  <link rel="stylesheet" href="assets/vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="is-loading">
+<body>
   <!--
-    No need to edit this file 🙂
-    All of the site's content lives in content.yml
+    No need to edit this file:
+    every word on the page comes from content.yml.
   -->
+  <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Stage lighting: one wash per scene, crossfaded when the prompt desk calls GO -->
-  <div class="lx" id="lx" aria-hidden="true"></div>
-  <canvas class="stars" id="stars" aria-hidden="true"></canvas>
-  <div class="sc-grain" aria-hidden="true"></div>
-
-  <main id="app"></main>
-
-  <aside class="desk" id="desk" aria-label="Main menu"></aside>
-
-  <div class="modal" id="modal" aria-hidden="true">
-    <div class="modal__backdrop" data-close></div>
-    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
-      <button class="modal__close" type="button" data-close aria-label="Close">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-      <div class="modal__content" id="modal-content"></div>
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="curtain curtain--l"></div>
+    <div class="curtain curtain--r"></div>
+    <div class="loader__inner">
+      <p class="loader__line">places, please</p>
+      <p class="loader__count"><span id="loader-n">0</span>%</p>
     </div>
   </div>
 
+  <header class="nav" id="top">
+    <div class="wrap nav__bar">
+      <a class="nav__mark" href="#top" id="nav-mark">Portfolio</a>
+      <nav class="nav__links" id="nav-links" aria-label="Sections"></nav>
+      <a class="pill pill--line nav__talk" id="nav-talk" href="#curtain-call">Let’s talk</a>
+      <button class="theme" id="theme" type="button" aria-label="Switch to light mode" aria-pressed="false"><span class="theme__knob" aria-hidden="true"></span></button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+  <footer class="foot" id="foot"></footer>
+
   <noscript>
-    <div class="load-error"><div class="load-error__card"><h1>Please enable JavaScript</h1><p>This site needs JavaScript to display its content.</p></div></div>
+    <div class="wrap noscript">
+      <h1>Chatrphol (Nine)</h1>
+      <p>Junior Computer Engineering student at Chulalongkorn University, looking for an internship.</p>
+      <p>This page reads its content from content.yml with JavaScript. With scripting off, the same profile is on <a href="https://github.com/NuBFightForMyDream">GitHub</a>.</p>
+    </div>
   </noscript>
 
   <script src="assets/vendor/js-yaml.min.js"></script>
-  <script src="assets/vendor/scrollcraft.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>

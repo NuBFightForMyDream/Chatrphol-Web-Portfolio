@@ -1,0 +1,33 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "shape": "Narrative Workflow",
+  "theme": "studio",
+  "axes": "light/roman-serif/warm",
+  "hero": "Poster",
+  "nav": "edge-aligned",
+  "footer": "colophon block",
+  "imagery": "photographs (owner)",
+  "photos": [],
+  "entry": "guides draw in once",
+  "fingerprint": "studio/poster/index/stages/split/rows/pinned/colophon",
+  "sections": [
+   "Hero (Poster)",
+   "Rows (skills)",
+   "Index (work)",
+   "Steps (education band)",
+   "Split + Figures (about)",
+   "Rows (experiences)",
+   "Pinned (activities)",
+   "Close + colophon"
+  ],
+  "signature": "the name on its true Hedvig metric guides, measured under the pointer",
+  "waived": [
+   "39b"
+  ],
+  "prompt": "a computer engineering student portfolio to get hired for an internship",
+  "date": "2026-12-22"
+ }
+]
