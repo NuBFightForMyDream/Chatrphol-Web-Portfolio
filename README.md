@@ -80,7 +80,7 @@ I'm aiming for Tech Consultant roles, where tech skills get applied to real-worl
 
 # How this site works
 
-A one-page portfolio styled as a stage manager's console. On the first visit a red curtain counts the page in and parts. Each section is a cue (Q01, Q02 …) in the prompt book, and a strip of footlights comes up bulb by bulb between one section and the next.
+A one-page portfolio styled as a stage manager's console. On the first visit a red curtain counts the page in and parts. Each section is a cue (Q01, Q02 …) in the prompt book, and you walk from one section to the next down a 3D hallway, through a pair of doors.
 
 All the text on the site lives in **`content.yml`**: profile, projects, activities, experiences, education, skills, colours and button labels. Edit that file and the site updates. No code needed.
 
@@ -124,7 +124,8 @@ The file order is not the page order. This table follows the page.
 | Q01 Tools | A theatre marquee sign with the tool logos running through it, plus the focus chips | `skills` |
 | Q02 About | The paragraph lights up word by word, then the stats and socials | `about`, `socials` |
 | Q03 Education | A prompt book that types itself out over a live circuit board (0s and 1s run along the traces). The chip in the middle carries the nickname in brackets in `profile.name` | `education`, `profile.name` |
-| Q04 Projects | A cue stack on a cue-light panel: green on the cue running now, red on the one standing by. Filter by year and topic, step with prev / next (the GO key flashes its cue light), live project and GitHub buttons. Each cover is flown in on wires and the lights come up on it, shown whole, never cropped. The card reads project types, topics, duration and tags (rename them in `labels.meta_*`). The tags are buttons: point at one to see which other cues use it, click to jump to the next. A project from an activity (`activity:` set to that activity's title) shows the activity as a ticket that jumps to it in Activities, and that ticket gets a "See the project" button back. The bottom line shows the cue on standby | `projects`, `labels` |
+| Q04 Projects | A gallery hallway in 3D. Scrolling walks you down it; each picture swings out from its wall to face you, with a label beside it (project types, topics, duration, tags, buttons; rename the fields in `labels.meta_*`). The strip of thumbnails jumps to any project, and you can filter by year and topic. Covers are shown whole, never cropped. A tag that other projects share is a button that walks to the next one. A project from an activity (`activity:` set to that activity's title) shows a ticket that jumps to it in Activities, and that ticket gets a "See the project" button back | `projects`, `labels` |
+| Between sections | A stretch of 3D hallway leading to a pair of velvet doors with the next section's name over them. The photos on the walls come from the next section, or from Activities and Experiences when it has fewer than four | each section's `menu`, the `image` fields |
 | Q05 Experiences | Scenes cut like film: a clapperboard snaps shut and the shot cuts in. The scene card sits in a frame of bulbs: the scene number in outline behind it, the title decoding from 0s and 1s on each cut, the tags, and a reel that runs while the scene holds. Round buttons jump to a scene | `experiences` |
 | Q06 Activities | A stage on the left and the running order on the right as ticket stubs. Filter by type (the buttons follow the order of `activities.categories`), pick one from the photo strip or a ticket, step with prev / next, or press "play the show"; the curtain closes and opens on every change, and the ticket on stage has its stub torn and stamped. The team and roles show as tags | `activities` |
 | Q07 Curtain call | "Let's talk", the contact credits, email button, then the footer with footlights | `footer`, `profile.email`, `profile.resume`, `socials` |
@@ -144,7 +145,7 @@ Other things:
 
 ```yaml
     - title: My New Project
-      category: Machine Learning        # projects: the "type" filter
+      category: Machine Learning        # projects: the topic filter
       type: Personal Project            # shown as the project's type
       team: [Front-End Developer]       # activities: the role under the title
       year: Dec 2026 - Jan 2027         # projects: every year in the range gets a "year" filter
@@ -209,7 +210,8 @@ If you forget, the site still works: it falls back to the original file, just sl
 |---|---|
 | Curtain | Only on the first visit in a browser session. Counts the page in, then parts |
 | Theme | The switch at the top right swaps dark and light, and remembers the choice |
-| Projects | On a wide screen the section holds still and scrolling calls the next cue, as long as the whole console fits the screen; on a shorter one it scrolls like the rest of the page. Filters, prev / next, clicks and the arrow keys work everywhere |
+| Projects | On a wide screen the section holds still and scrolling walks you down the hall, pausing at each picture. On phones, short windows and with reduced motion the same pictures hang along one wall that you swipe sideways. Filters, thumbnails, prev / next and the arrow keys (on the thumbnails) work everywhere |
+| Hallways between sections | Scrolling walks you to the doors, which open into the next section. Decoration only: hidden from screen readers, and replaced by a row of footlights with reduced motion |
 | Education | The circuit board behind the prompt book runs while it's on screen; a pointer lights up the traces near it |
 | Experiences | On a wide screen the section holds still and scrolling cuts from scene to scene, each cut called on a clapperboard. On phones each scene is slated as it scrolls in |
 | Activities | The type filter narrows the strip, the list, prev / next and play to that type. On a wide screen the stage follows the row you're reading, until you pick one yourself (strip, list, prev / next) or press play. The show stops when you scroll on. On phones each row shows its own photo and details |

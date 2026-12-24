@@ -135,10 +135,10 @@ skills:
 
 # ─────────────────────────────────────────────
 # 💼 Projects — ผลงาน
-#    บนเว็บ: Q04 · รายการคิวด้านซ้ายเป็นแผงไฟคิว (เขียว = go คิวที่เล่นอยู่ / แดง = standby คิวถัดไป)
-#            เลือกทีละผลงาน / กรองตามปี (year) และหมวด (topics = category) / ปุ่ม prev, go
-#            รูปปกจะหย่อนลงมาเหมือนฉากละคร (โชว์รูปเต็มไม่ตัดขอบ) / คำในช่อง tags กดได้ จะไฮไลต์ผลงานอื่นที่ใช้คำเดียวกัน
-#            ชื่อช่องในการ์ด (project types / topics / duration / tags) แก้ได้ที่ labels ท้ายไฟล์
+#    บนเว็บ: Q04 · โถงแกลเลอรี 3D เลื่อนจอ = เดินไปข้างหน้า ถึงภาพไหนภาพนั้นหันเข้าหาคนดู + ป้ายคำอธิบายข้างๆ
+#            แถบรูปเล็กด้านล่างกดไปผลงานไหนก็ได้ / กรองตามปี (year) และหมวด (category) / บนมือถือเป็นผนังยาวปัดซ้ายขวา
+#            รูปปกโชว์เต็มไม่ตัดขอบ / tags ที่ผลงานอื่นใช้ด้วยกดได้ จะเดินไปผลงานถัดไปที่ใช้คำเดียวกัน
+#            ชื่อช่องบนป้าย (project types / topics / duration) แก้ได้ที่ labels ท้ายไฟล์
 #   (Activities และ Experiences ใช้ช่องเหมือนกันทุกอย่าง)
 #   title       ชื่อผลงาน (ต้องมี)
 #   category    หมวด → ปุ่มกรอง topics + ช่อง topics ในการ์ด
@@ -158,7 +158,7 @@ skills:
 #               ตัวอย่าง:  type: Extracurricular Project
 #                         activity: AIEI Hackathon
 #               มาจากหลายกิจกรรม → activity: [AIHack Financial 2025 , AIHack Financial 2026]
-#   featured    true = ผลงานเด่น → ดาว ★ ในรายการคิว + ป้าย Featured บนการ์ด
+#   featured    true = ผลงานเด่น → ดาว ★ บนรูปเล็กด้านล่าง + ป้าย Featured ข้างภาพ
 # ─────────────────────────────────────────────
 projects:
   menu: Projects                      # ชื่อในเมนูด้านบน + ท้ายเว็บ + ป้ายคิว (Q01…)
@@ -487,7 +487,7 @@ education:
   items:
     - period: January 2026 - Present
       title: Junior Computer Engineering Student 💻
-      gpax : Expected 2.58
+      gpax : Expected 2.46
       place: Chulalongkorn University
       detail: Transferred into Computer Engineering to focus on data science and machine learning and skills related to future careers.
       link: "https://github.com/Chatrphol-Chula-Coursework"  

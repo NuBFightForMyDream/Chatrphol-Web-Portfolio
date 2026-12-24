@@ -3,7 +3,7 @@
    Warm near-black, light grotesk heads with a serif-italic turn, a stage manager's
    cues for labels, and motion: a curtain that parts on the first visit, smooth
    scroll, a portrait called up out of 0s and 1s, a word-by-word about, a prompt
-   book that types over a live circuit board, a pinned cue stack of projects,
+   book that types over a live circuit board, a gallery hallway of projects,
    experience cut like film on a clapperboard, activities you can put on stage.
    Reads content.yml (the same file index.html reads). Edit content.yml, never this file.
    ========================================================================== */
@@ -117,16 +117,6 @@
       .filter(Boolean)
       .map((s) => LOGO_ALIAS[s] || s);
 
-  /* a project as a file: a slug of its title, the extension of its main language */
-  const EXT = [[/python|pandas|streamlit|scikit|pytorch|langchain/i, 'py'], [/java\b|javafx/i, 'java'], [/sql/i, 'sql'], [/javascript|html|css/i, 'js'], [/matlab/i, 'm'], [/\br\b/i, 'r']];
-  const asFile = (p) => {
-    const words = plain(p.title).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w && !/^(with|for|of|the|and|a|an|in|on|to)$/.test(w));
-    const slug = words.slice(0, 3).join('-') || 'project';
-    const hay = p.tags.join(' ');
-    const hit = EXT.find(([re]) => re.test(hay));
-    return `${slug}.${hit ? hit[1] : 'md'}`;
-  };
-
   const ARROW = '<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const OUT = '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
 
@@ -208,6 +198,7 @@
   let QN = 0;
   const cue = (text) => `<p class="mono label cue-label"><span class="q">Q${pad2(++QN)}</span>${esc(text)}</p>`;
   const HOVER = matchMedia('(hover: hover)').matches;
+  const mqFine = matchMedia('(pointer: fine)');
 
   function renderNav(sections, profile) {
     const name = plain(profile.name);
@@ -280,100 +271,109 @@
 </section>`;
   }
 
+  /* The hall itself, painted back to front: the walls, the dark at the far end, the wall with the door */
+  // built one bay at a time: a surface the whole length of the hall is more than a graphics card will hold
+  const BAYS = Array.from({ length: 8 }, (_, k) => `<div class="hall__bay" style="--k:${k}"><i class="hall__wall hall__wall--l"></i><i class="hall__wall hall__wall--r"></i><i class="hall__floor"></i><i class="hall__ceil"></i></div>`).join('');
+  const hallShell = (sign) => `<div class="hall__room" aria-hidden="true">${BAYS}</div>
+        <i class="hall__fog" aria-hidden="true"></i>
+        <div class="hall__end" aria-hidden="true"><span class="hall__door"><i class="hall__leaf"></i><i class="hall__leaf hall__leaf--r"></i></span>${sign ? `<span class="hall__sign">${esc(sign)}</span>` : ''}</div>`;
+
+  /* The way from one section to the next: a stretch of hall with real photos on its walls and the next
+     section's name over the door. Scrolling walks you through. Decoration, so hidden from readers. */
+  const renderPass = (name, photos) => `
+<div class="lights lights--pass" aria-hidden="true"><i></i></div>
+<div class="pass" aria-hidden="true">
+  <div class="hall__view">
+        ${hallShell(name)}
+        <div class="hall__works">${photos.map((src) => `<div class="piece"><div class="piece__frame"><div class="piece__pic" data-media>${img(src, 'lg', '', 'loading="lazy"')}</div></div></div>`).join('')}</div>
+  </div>
+</div>`;
+
+  /* Projects: a gallery hallway. Each project is a framed picture on the wall with a label beside it.
+     On a wide screen it is a hall in 3D that scrolling walks you down; elsewhere it is one long wall
+     you swipe along. The pictures, labels and controls are the same markup in both. */
   function renderWork(d) {
     d = obj(d);
     const items = normItems(d.items);
     if (!items.length) return '';
-    const files = items.map(asFile);
     state.work = items.map((p) => ({ years: p.years.map(String), cat: p.category, tags: p.tags.map((t) => t.toLowerCase()) }));
     const years = [...new Set(items.flatMap((p) => p.years))].sort((a, b) => a - b);
     const cats = [...new Set([...arr(d.categories).map(str), ...items.map((p) => p.category)].filter(Boolean))];
-    const chip = (attr, v, label, n) => `<button class="chip" type="button" ${attr}="${esc(v)}" aria-pressed="${v === '*'}">${esc(label)}<sup>${n}</sup></button>`;
-    const filters = `
-      <div class="pfilter" id="pfilter">
-        ${years.length > 1 ? `<div class="pfilter__row" role="group" aria-label="Filter projects by year"><span class="mono label">year</span>${chip('data-year', '*', L('all', 'All'), items.length)}${years.map((y) => chip('data-year', String(y), String(y), items.filter((p) => p.years.includes(y)).length)).join('')}</div>` : ''}
-        ${cats.length > 1 ? `<div class="pfilter__row" role="group" aria-label="Filter projects by topic"><span class="mono label">${esc(L('meta_category', 'topics'))}</span>${chip('data-cat', '*', L('all', 'All'), items.length)}${cats.map((c) => chip('data-cat', c, c, items.filter((p) => p.category === c).length)).join('')}</div>` : ''}
-      </div>`;
+    const all = L('all', 'All');
+    const chip = (v, label, n) => `<button class="chip" type="button" data-year="${esc(v)}" aria-pressed="${v === '*'}">${esc(label)}<sup>${n}</sup></button>`;
+    const filters = years.length > 1 || cats.length > 1 ? `
+      <div class="pfilter wfilter">
+        ${years.length > 1 ? `<div class="pfilter__row" role="group" aria-label="Filter projects by year">${chip('*', all, items.length)}${years.map((y) => chip(String(y), String(y), items.filter((p) => p.years.includes(y)).length)).join('')}</div>` : ''}
+        ${cats.length > 1 ? `<label class="pick"><span class="visually-hidden">Filter projects by topic</span><select id="work-topic"><option value="*">All topics</option>${cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></label>` : ''}
+      </div>` : '';
     // the activities a project came from: a button to each ticket in Activities, or just the name
     const acts = normItems(obj(state.data.activities).items);
-    const from = (p) => {
-      if (!p.activity.length) return '';
-      const one = (t) => {
-        const k = acts.findIndex((a) => same(a.title, t));
-        return k < 0 ? `<span class="tok tok--plain">${esc(t)}</span>` : `<button class="tok tok--act" type="button" data-act="${k}" aria-label="${esc(acts[k].title)}, see it in Activities">${TICKET}${esc(acts[k].title)}</button>`;
-      };
-      return `<span class="toks">${p.activity.map(one).join('')}</span>`;
-    };
-    const tabs = items
-      .map((p, i) => `<button class="tab" type="button" role="tab" id="tab-${i}" aria-controls="file-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i}"><span class="tab__lamp" aria-hidden="true"></span><span class="tab__q">${pad2(i + 1)}</span><span class="tab__file">${p.featured ? `<span class="tab__star">${STAR}</span>` : ''}${esc(files[i])}${p.featured ? `<span class="visually-hidden">, ${esc(L('featured', 'Featured').toLowerCase())}</span>` : ''}</span><span class="tab__go" aria-hidden="true">go</span></button>`)
-      .join('');
-    const panes = items
-      .map((p, i) => {
-        // each name in the stack is a button: like "highlight occurrences" in an editor, it lights the
-        // other cues that use it, and a click jumps to the next one
-        const toks = p.tags.length ? `<span class="toks">${p.tags.map((t) => `<button class="tok" type="button" data-tag="${esc(t.toLowerCase())}">${esc(t)}</button>`).join('')}</span>` : '';
-        const rows = [
-          [L('meta_type', 'project types'), esc(p.team.join(', '))],
-          [L('meta_category', 'topics'), esc(p.category)],
-          [L('meta_when', 'duration'), esc(p.year)],
-          [L('meta_stack', 'tags'), toks],
-          [L('meta_activity', 'activity'), from(p)],
-        ].filter(([, v]) => v);
-        // the live project and its repository: a github.com link in `link` counts as the repository
-        const live = p.link && !isGitHub(p.link) ? p.link : '';
-        const repo = p.github || (isGitHub(p.link) ? p.link : '');
-        const acts = [
-          live ? `<a class="pill pill--fill pill--sm" href="${esc(live)}"${ext(live)}>${esc(p.link_text || L('visit_project', 'View live project'))} ${OUT}</a>` : '',
-          repo ? `<a class="pill pill--line pill--sm" href="${esc(repo)}"${ext(repo)}>${GH} ${esc(L('github_repo', 'GitHub'))}</a>` : '',
-        ].filter(Boolean);
-        let n = 1;
-        const ln = () => `<span class="ln">${n++}</span>`;
-        return `
-      <article class="file" role="tabpanel" id="file-${i}" aria-labelledby="tab-${i}"${i === 0 ? '' : ' hidden'}>
-        <div class="file__code">
-          <p class="mono cm">${ln()}// cue ${pad2(i + 1)}${p.featured ? `<span class="feat">${STAR}${esc(L('featured', 'Featured'))}</span>` : ''}</p>
-          <div class="file__row">${ln()}<h3 class="file__title">${esc(p.title)}</h3></div>
-          ${plain(p.description) ? `<div class="file__row">${ln()}<div class="file__desc">${paragraphs(p.description)}</div></div>` : ''}
-          <dl class="file__meta mono">${rows.map(([k, v]) => `<div>${ln()}<dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
-          ${acts.length ? `<div class="file__row">${ln()}<p class="file__acts">${acts.join('')}</p></div>` : ''}
-        </div>
-        <div class="file__preview">
-          <p class="mono cm">// on stage</p>
-          <div class="file__fly"><div class="file__shot" data-media>${p.image ? img(p.image, 'lg', p.title, 'loading="lazy"') : ''}<span class="file__type" aria-hidden="true">${esc(files[i])}</span></div></div>
-        </div>
-      </article>`;
-      })
-      .join('');
+    const from = (p) => p.activity.map((t) => {
+      const k = acts.findIndex((a) => same(a.title, t));
+      return k < 0 ? `<span class="tok tok--plain">${esc(t)}</span>` : `<button class="tok tok--act" type="button" data-act="${k}" aria-label="${esc(acts[k].title)}, see it in Activities">${TICKET}${esc(acts[k].title)}</button>`;
+    }).join('');
+    // a tag other projects share is a button that walks to the next one; the rest are plain
+    const uses = (t) => items.filter((p) => p.tags.some((x) => same(x, t))).length;
+    const tag = (t) => (uses(t) > 1
+      ? `<button class="tok" type="button" data-tag="${esc(t.toLowerCase())}" title="Next project with ${esc(t)}">${esc(t)}</button>`
+      : `<span class="tok tok--plain">${esc(t)}</span>`);
+    const works = items.map((p, i) => {
+      // the live project and its repository: a github.com link in `link` counts as the repository
+      const live = p.link && !isGitHub(p.link) ? p.link : '';
+      const repo = p.github || (isGitHub(p.link) ? p.link : '');
+      const links = [
+        live ? `<a class="pill pill--fill pill--sm" href="${esc(live)}"${ext(live)}>${esc(p.link_text || L('visit_project', 'View live project'))} ${OUT}</a>` : '',
+        repo ? `<a class="pill ${live ? 'pill--line' : 'pill--fill'} pill--sm" href="${esc(repo)}"${ext(repo)}>${GH} ${esc(L('github_repo', 'GitHub'))}</a>` : '',
+      ].join('');
+      const rows = [
+        [L('meta_type', 'type'), esc(p.team.join(', '))],
+        [L('meta_category', 'topic'), esc(p.category)],
+        [L('meta_when', 'duration'), esc(p.year)],
+        [L('meta_activity', 'activity'), p.activity.length ? `<span class="toks">${from(p)}</span>` : ''],
+      ].filter(([, v]) => v);
+      return `
+        <article class="piece" data-i="${i}" aria-labelledby="piece-${i}">
+          <div class="piece__frame"><div class="piece__pic" data-media>${p.image ? img(p.image, 'lg', '') : ''}<span class="piece__type" aria-hidden="true">${esc(p.title)}</span></div></div>
+          <div class="placard">
+            <h3 class="placard__title" id="piece-${i}">${esc(p.title)}</h3>
+            ${p.featured ? `<p class="placard__feat"><span class="feat">${STAR}${esc(L('featured', 'Featured'))}</span></p>` : ''}
+            ${plain(p.description) ? `<div class="placard__desc">${paragraphs(p.description)}</div>` : ''}
+            ${rows.length ? `<dl class="placard__meta">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+            ${p.tags.length ? `<p class="toks" role="group" aria-label="${esc(L('meta_stack', 'tags'))}">${p.tags.map(tag).join('')}</p>` : ''}
+            ${links ? `<p class="placard__links">${links}</p>` : ''}
+          </div>
+        </article>`;
+    }).join('');
+    const thumbs = items.map((p, i) => `<button class="hthumb" type="button" data-i="${i}" title="${esc(p.title)}" aria-label="${esc(p.title)}${p.featured ? `, ${esc(L('featured', 'Featured').toLowerCase())}` : ''}"><span data-media>${p.image ? img(p.image, 'sm', '') : ''}<b aria-hidden="true">${i + 1}</b></span>${p.featured ? `<i aria-hidden="true">${STAR}</i>` : ''}</button>`).join('');
+    const after = plain(obj(state.data.experiences).menu);
     return `
 <section class="work" id="work" aria-labelledby="work-h" style="--n:${items.length}">
   <div class="work__pin">
-    <div class="wrap">
+    <div class="wrap work__top">
       <div class="head">
         <div>
           ${cue((plain(d.menu) || 'projects').toLowerCase())}
           <h2 class="h2" id="work-h" data-rise>${turn(d.title || 'Projects')}</h2>
         </div>
-        ${plain(d.subtitle) ? `<p class="head__aside">${esc(plain(d.subtitle))}</p>` : ''}
+        <div class="work__side">
+          ${plain(d.subtitle) ? `<p class="head__aside">${esc(plain(d.subtitle))}</p>` : ''}
+          ${filters}
+        </div>
       </div>
-      ${filters}
-      <div class="ide">
-        <div class="ide__side">
-          <p class="ide__side-h mono"><span>cue stack</span><span id="ide-total">${pad2(items.length)} cues</span></p>
-          <div class="ide__tabs" role="tablist" aria-label="Projects">${tabs}</div>
-          <p class="ide__key mono" aria-hidden="true"><span><i class="tab__lamp is-stby"></i>standby</span><span><i class="tab__lamp is-go"></i>go</span>${items.some((p) => p.featured) ? `<span><i class="tab__star">${STAR}</i>${esc(L('featured', 'Featured').toLowerCase())}</span>` : ''}</p>
+    </div>
+    <div class="hall">
+      <div class="hall__view">
+        ${hallShell(after ? `Next: ${after}` : '')}
+        <div class="hall__works">${works}</div>
+      </div>
+      <div class="hall__desk">
+        <p class="hall__count" id="work-count" aria-live="polite"></p>
+        <div class="hall__nav">
+          <button class="hall__step" type="button" id="work-prev" aria-label="Previous project">${ARROW}</button>
+          <div class="hall__thumbs" role="group" aria-label="All projects">${thumbs}</div>
+          <button class="hall__step" type="button" id="work-next" aria-label="Next project">${ARROW}</button>
         </div>
-        <div class="ide__body">${panes}</div>
-        <div class="ide__status mono">
-          <span id="ide-branch">${items.length > 1 ? `standby ${pad2(2)} ${esc(files[1])}` : 'end of the show'}</span>
-          <span class="ide__progress">
-            <button class="ide__step" type="button" id="ide-prev" aria-label="Previous project" disabled>← prev</button>
-            <span id="ide-count" aria-live="polite">01 / ${pad2(items.length)}</span>
-            <button class="ide__go" type="button" id="ide-next" aria-label="Go to the next project"><span class="ide__lamp" aria-hidden="true"></span>go</button>
-            <span class="ide__bar"><span id="ide-fill"></span></span>
-            <span class="ide__hint">or scroll</span>
-            <a href="#experiences" class="ide__skip">skip</a>
-          </span>
-        </div>
+        ${after ? `<a href="#experiences" class="hall__skip">Skip to ${esc(after)}</a>` : ''}
       </div>
     </div>
   </div>
@@ -684,8 +684,20 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
       ['activities', renderActivities(data.activities), data.activities],
       ['', renderContact(profile, data.footer, socials)],
     ].filter(([, html]) => html);
-    // a row of footlights before each part
-    $('#main').innerHTML = parts.map(([, html]) => html).join('\n<div class="lights" aria-hidden="true"><i></i></div>\n');
+    // between the parts: a walk down the hall to the next door, or a row of footlights. The hero runs
+    // straight into the tools, and the projects hall has its own door at the end
+    const shots = (d) => arr(obj(d).items).map((x) => str(obj(x).image)).filter(Boolean);
+    const spare = [...shots(data.activities), ...shots(data.experiences)];
+    const LAST = L('nav_button', 'Let\u2019s talk');
+    let hung = 0;
+    const between = (k) => {
+      const [id, , d] = parts[k];
+      if (k < 2 || parts[k - 1][0] === 'work') return '\n<div class="lights" aria-hidden="true"><i></i></div>\n';
+      const own = shots(d);
+      const photos = own.length >= 4 ? own.slice(0, 4) : spare.length ? Array.from({ length: Math.min(4, spare.length) }, () => spare[hung++ % spare.length]) : [];
+      return renderPass(id ? plain(obj(d).menu) : LAST, photos);
+    };
+    $('#main').innerHTML = parts.map(([, html], k) => (k ? between(k) : '') + html).join('');
     const sections = parts.filter(([id, , d]) => id && plain(obj(d).menu)).map(([id, , d]) => ({ id, menu: plain(obj(d).menu) }));
     renderNav(sections, profile);
     renderFooter(profile, sections, socials);
@@ -909,201 +921,296 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     });
   }
 
-  /* The projects as a cue stack: filter by year and type, step with prev and next, click or use the
-     arrow keys; on a wide screen the section holds still while scrolling calls one cue after the next */
+  const GAP = 1150;   // the walk from one picture to the next, in px (--bay in the css)
+  /* stand `cam` pictures down a hall whose end wall is at `last`: the walls repeat every two pictures,
+     so they only ever slide that far. The door opens as you come up to it, and past it the light
+     settles into the colour of the page, so the next section is simply there */
+  const moveHall = (view, cam, last) => {
+    const t = cam - last;
+    // through the door: the hall is behind you, and a door this close would be drawn many screens wide
+    view.classList.toggle('is-through', t > 0.68);
+    if (t > 0.68) return;
+    const slid = ((cam % 2) + 2) % 2;
+    const hall = $('.hall__room', view);
+    hall.style.transform = `translateZ(${(slid * GAP).toFixed(1)}px)`;
+    // a bay you have walked past is off the screen, but blown up it would still be drawn: put it away
+    [...hall.children].forEach((b, k) => { b.style.visibility = (slid - k - 0.5) * GAP > 60 ? 'hidden' : 'visible'; });
+    const end = $('.hall__end', view);
+    end.style.transform = `translate3d(-50%, -50%, ${(Math.max(-6.2, t) * GAP).toFixed(1)}px)`;
+    end.style.setProperty('--open', smooth(-1.9, -0.45, t).toFixed(3));
+    end.style.setProperty('--in', smooth(-0.3, 0.55, t).toFixed(3));
+  };
+  // the same for a picture `t` past you, `w` wide and back flat on its wall
+  const passed = (t, w) => t * GAP - w / 2 > 60;
+  const sizeHall = (view) => {
+    const hw = Math.max(view.clientWidth * 0.52, view.clientHeight * 0.42);
+    view.style.setProperty('--hall-hw', `${hw}px`);
+    view.style.setProperty('--hall-hh', `${view.clientHeight * 0.56}px`);
+    return hw;
+  };
+
+  function initPasses() {
+    if (!MOTION) return;
+    $$('.pass').forEach((pass) => {
+      const view = $('.hall__view', pass);
+      const frames = $$('.piece__frame', pass);
+      const last = Math.max(2, frames.length) - 0.4;
+      let hw = 0;
+      let wide = 0;
+      const size = () => {
+        hw = sizeHall(view);
+        wide = Math.min(520, view.clientHeight * 0.62);
+        frames.forEach((f) => { f.style.width = `${wide}px`; });
+      };
+      size();
+      frames.forEach((f) => { const im = $('img', f); im?.addEventListener('load', () => f.parentNode.style.setProperty('--ar', clamp(im.naturalWidth / im.naturalHeight, 0.8, 1.9).toFixed(3))); });
+      const step = () => {
+        const r = pass.getBoundingClientRect();
+        const H = view.clientHeight;
+        const on = r.bottom > 0 && r.top < innerHeight;
+        pass.classList.toggle('is-live', on);
+        if (!on) return;
+        // the walk starts as the hall rises into view and is over before the next section comes up
+        const lead = H * 0.5;
+        const run = r.height - H * 1.6;
+        const cam = -0.4 + (last + 1.12) * clamp((lead - r.top) / (run + lead), 0, 1);
+        moveHall(view, cam, last);
+        frames.forEach((f, j) => {
+          const t = cam - j;
+          const side = j % 2 ? 1 : -1;
+          f.style.visibility = passed(t, wide) ? 'hidden' : 'visible';
+          f.style.transform = `translate(-50%, -50%) translate3d(${(side * (hw - 10)).toFixed(1)}px, 0, ${(t * GAP).toFixed(1)}px) rotateY(${-side * 90}deg)`;
+          f.style.setProperty('--dark', clamp(-t * 0.16, 0, 0.7).toFixed(3));
+        });
+      };
+      state.onScroll.push(step);
+      let w = innerWidth;
+      // phones resize when their address bar hides; only a new width is a new hall
+      addEventListener('resize', () => { if (innerWidth !== w || mqFine.matches) { w = innerWidth; size(); step(); } });
+    });
+  }
+
+  /* The hallway. `cam` is how far down the hall you stand, counted in pictures. Coming up to a picture
+     it swings out from its wall to face you, holds there with its label, then folds back as you pass.
+     Where the hall doesn't fit (phones, short windows, reduced motion) the same pictures hang along
+     one wall that scrolls sideways. */
   function initWork() {
     const sec = $('#work');
     if (!sec) return;
-    const tabs = $$('.tab', sec);
-    const panes = $$('.file', sec);
-    const list = $('.ide__tabs', sec);
-    const prev = $('#ide-prev');
-    const next = $('#ide-next');
+    const hall = $('.hall', sec);
+    const view = $('.hall__view', sec);
+    const room = $('.hall__room', sec);
+    const end = $('.hall__end', sec);
+    const works = $('.hall__works', sec);
+    const pieces = $$('.piece', sec);
+    const frames = pieces.map((p) => $('.piece__frame', p));
+    const labels = pieces.map((p) => $('.placard', p));
+    const strip = $('.hall__thumbs', sec);
+    const thumbs = $$('.hthumb', sec);
+    const prev = $('#work-prev');
+    const next = $('#work-next');
+    const topic = $('#work-topic');
+    const chips = $$('.chip', sec);
     const meta = state.work || [];
-    const files = tabs.map((t) => $('.tab__file', t).textContent);
     const filt = { year: '*', cat: '*' };
-    let vis = tabs.map((_, i) => i);
-    let cur = 0;
-    let standby = '';
-    // each cover's frame takes the picture's own shape, so the whole picture shows, never cropped
-    $$('.file__shot img', sec).forEach((im) => {
-      const fit = () => {
-        if (!im.naturalWidth) return;
-        const r = Math.min(2.4, Math.max(1.25, im.naturalWidth / im.naturalHeight));
-        im.closest('.file__shot').style.setProperty('--ar', r.toFixed(4));
-      };
-      if (im.complete) fit(); else im.addEventListener('load', fit, { once: true });
-    });
+    const OUTRO = 1.1;  // the last stretch, through the door, as a share of one picture's scroll
+    const mq = matchMedia('(min-width: 64rem) and (min-height: 640px)');
+    let vis = pieces.map((_, i) => i);
+    let cur = -1;
+    let geo = null;
+    const pinned = () => sec.classList.contains('is-pinned');
     const at = () => Math.max(0, vis.indexOf(cur));
-    const show = (i, { focus = false, force = false } = {}) => {
-      if (!vis.includes(i)) i = vis[0];
-      if (i === cur && !focus && !force) return;
+
+    const mark = (i) => {
+      if (i === cur) return;
       cur = i;
-      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
-      panes.forEach((p, k) => { p.hidden = k !== i; });
-      panes[i].classList.remove('is-in'); void panes[i].offsetWidth; panes[i].classList.add('is-in');
       const j = at();
-      // the cue lights: green on the cue running now, red on the one standing by, the rest dark
-      tabs.forEach((t, k) => {
-        const sb = k === vis[j + 1];
-        t.classList.toggle('is-stby', sb);
-        $('.tab__go', t).textContent = k === i ? 'go' : sb ? 'stby' : '';
-      });
-      if (!force && MOTION) { tabs[i].classList.remove('is-strike'); void tabs[i].offsetWidth; tabs[i].classList.add('is-strike'); }
-      $('#ide-count').textContent = `${pad2(j + 1)} / ${pad2(vis.length)}`;
-      const nxt = vis[j + 1];
-      standby = nxt === undefined ? 'end of the show' : `standby ${pad2(j + 2)} ${files[nxt]}`;
-      $('#ide-branch').textContent = standby;
-      if (!force && MOTION) { next.classList.remove('is-go'); void next.offsetWidth; next.classList.add('is-go'); }
-      $('#ide-fill').style.transform = `scaleX(${(j + 1) / vis.length})`;
+      thumbs.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+      $('#work-count').textContent = `${j + 1} of ${vis.length}`;
       prev.disabled = j === 0;
       next.disabled = j === vis.length - 1;
-      if (focus) tabs[i].focus({ preventScroll: true });
-      if (list.scrollWidth > list.clientWidth + 2) list.scrollTo({ left: tabs[i].offsetLeft - 16, behavior: MOTION ? 'smooth' : 'auto' });
-      if (list.scrollHeight > list.clientHeight + 2) list.scrollTo({ top: tabs[i].offsetTop - (list.clientHeight - tabs[i].offsetHeight) / 2, behavior: MOTION ? 'smooth' : 'auto' });
+      if (strip.scrollWidth > strip.clientWidth + 2) strip.scrollTo({ left: thumbs[i].offsetLeft - (strip.clientWidth - thumbs[i].offsetWidth) / 2, behavior: MOTION ? 'smooth' : 'auto' });
     };
-    const pinned = () => MOTION && sec.classList.contains('is-pinned');
-    const scrollToCue = (j, immediate = false) => {
-      const top = sec.getBoundingClientRect().top + scrollY;
-      const run = sec.offsetHeight - innerHeight;
-      const y = top + run * ((j + 0.5) / vis.length);
-      if (state.lenis) state.lenis.scrollTo(y, immediate ? { immediate: true } : { duration: 0.9 });
-      else scrollTo({ top: y, behavior: immediate ? 'auto' : 'smooth' });
+
+    /* the hall */
+    const draw = (cam) => {
+      const { hw } = geo;
+      moveHall(view, cam, vis.length + 0.1);
+      vis.forEach((i, j) => {
+        const t = cam - j;
+        const side = j % 2 ? 1 : -1;
+        const f = 1 - smooth(0.1, t > 0 ? 0.42 : 0.62, Math.abs(t));
+        const g = geo.at[i];
+        // turning, its far edge must clear the wall
+        const clear = hw - 10 - Math.sin(f * Math.PI / 2) * g.w / 2;
+        const x = side * Math.min(clear, (hw - 10) * (1 - f) + Math.abs(g.x) * f);
+        const near = !(t > 0.42 && passed(t, g.w)) && t > -6;
+        frames[i].style.visibility = near ? 'visible' : 'hidden';
+        frames[i].style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0, ${(t * GAP).toFixed(1)}px) rotateY(${(-side * 90 * (1 - f)).toFixed(2)}deg)`;
+        // unlit until it turns to you, and dimmer the further off it hangs
+        frames[i].style.setProperty('--dark', ((1 - f) * clamp(0.16 - t * 0.13, 0.16, 0.8)).toFixed(3));
+        const o = 1 - smooth(0.08, 0.24, Math.abs(t));
+        labels[i].style.opacity = o.toFixed(3);
+        labels[i].style.visibility = o > 0.02 ? 'visible' : 'hidden';
+      });
     };
-    // go to the j-th visible cue
-    const go = (j, focus = false) => {
+    const walk = () => {
+      const run = Math.max(1, sec.offsetHeight - innerHeight);
+      const p = clamp(-sec.getBoundingClientRect().top / run, 0, 1);
+      const last = vis.length - 1;
+      const q = Math.max(0, p * (vis.length + OUTRO) - 0.5);
+      const j = Math.min(last, Math.floor(q));
+      // stand still in front of each picture, then walk on; after the last one, up to the door
+      draw(j + (j === last ? 1.85 * smooth(0.25, 0.45 + OUTRO, q - j) : smooth(0.2, 0.8, q - j)));
+      mark(vis[Math.min(last, Math.round(q))]);
+    };
+    // each picture and its label sit side by side, together in the middle of the hall
+    const measure = () => {
+      const W = view.clientWidth;
+      const H = view.clientHeight;
+      const content = $('.head', sec).clientWidth;
+      const lw = clamp(content * 0.36, 340, 440);
+      const gap = clamp(content * 0.04, 28, 56);
+      const room4 = H - 36;
+      sec.style.setProperty('--label-w', `${lw}px`);
+      sec.style.setProperty('--label-max', `${room4}px`);
+      const hw = sizeHall(view);
+      geo = { hw, at: pieces.map((p, i) => {
+        const ar = Number(p.dataset.ar) || 16 / 9;
+        const w = Math.min(content - lw - gap, (room4 - 20) * ar, 820);
+        frames[i].style.width = `${w}px`;
+        const side = vis.indexOf(i) % 2 ? 1 : -1;
+        const total = w + gap + lw;
+        labels[i].style.left = `${Math.round(W / 2 + (side < 0 ? total / 2 - lw : -total / 2))}px`;
+        labels[i].style.top = `${Math.round((H - labels[i].offsetHeight) / 2)}px`;
+        labels[i].toggleAttribute('data-lenis-prevent', labels[i].scrollHeight > labels[i].clientHeight + 1);
+        return { x: side * (total / 2 - w / 2), w };
+      }) };
+    };
+    const lay = () => {
+      const want = MOTION && mq.matches && vis.length > 0;
+      sec.classList.toggle('is-pinned', want);
+      if (want) { measure(); walk(); return; }
+      geo = null;
+      [room, end, ...frames, ...labels].forEach((el) => el.removeAttribute('style'));
+      labels.forEach((l) => l.removeAttribute('data-lenis-prevent'));
+    };
+
+    /* one long wall */
+    const along = () => {
+      if (pinned()) return;
+      const mid = works.getBoundingClientRect().left + works.clientWidth / 2;
+      let best = vis[0];
+      let d = Infinity;
+      vis.forEach((i) => { const r = pieces[i].getBoundingClientRect(); const k = Math.abs(r.left + r.width / 2 - mid); if (k < d) { d = k; best = i; } });
+      mark(best);
+    };
+    let q = 0;
+    works.addEventListener('scroll', () => { cancelAnimationFrame(q); q = requestAnimationFrame(along); }, { passive: true });
+
+    const yOf = (j) => sec.getBoundingClientRect().top + scrollY + (sec.offsetHeight - innerHeight) * ((j + 0.5) / (vis.length + OUTRO));
+    const go = (j) => {
       j = clamp(j, 0, vis.length - 1);
-      if (pinned()) scrollToCue(j);
-      show(vis[j], { focus });
+      if (pinned()) {
+        // a longer walk takes a little longer
+        if (state.lenis) state.lenis.scrollTo(yOf(j), { duration: 1 + 0.18 * Math.abs(j - at()) });
+        else scrollTo({ top: yOf(j), behavior: 'smooth' });
+        return;
+      }
+      const p = pieces[vis[j]];
+      works.scrollTo({ left: works.scrollLeft + p.getBoundingClientRect().left - works.getBoundingClientRect().left - (works.clientWidth - p.offsetWidth) / 2, behavior: MOTION ? 'smooth' : 'auto' });
     };
-    tabs.forEach((t, i) => t.addEventListener('click', () => go(vis.indexOf(i))));
     prev.addEventListener('click', () => go(at() - 1));
     next.addEventListener('click', () => go(at() + 1));
-    list.addEventListener('keydown', (e) => {
-      const k = tabs.indexOf(doc.activeElement);
-      const from = k >= 0 && vis.includes(k) ? vis.indexOf(k) : at();
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(from + 1, true); }
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(from - 1, true); }
-      if (e.key === 'Home') { e.preventDefault(); go(0, true); }
-      if (e.key === 'End') { e.preventDefault(); go(vis.length - 1, true); }
+    thumbs.forEach((t, i) => t.addEventListener('click', () => go(vis.indexOf(i))));
+    frames.forEach((f, i) => f.addEventListener('click', () => { if (i !== cur) go(vis.indexOf(i)); }));
+    strip.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      const k = vis.indexOf(thumbs.indexOf(doc.activeElement));
+      if (!step || k < 0) return;
+      e.preventDefault();
+      const j = clamp(k + step, 0, vis.length - 1);
+      thumbs[vis[j]].focus({ preventScroll: true });
+      go(j);
     });
 
-    // the stack: pointing at a name lights every visible cue that uses it; a click goes to the next one
-    const hl = (tag) => {
-      tabs.forEach((t, i) => t.classList.toggle('is-hl', !!tag && vis.includes(i) && (meta[i].tags || []).includes(tag)));
-      if (!tag) { $('#ide-branch').textContent = standby; return; }
-      const n = vis.filter((i) => (meta[i].tags || []).includes(tag)).length;
-      $('#ide-branch').textContent = n > 1 ? `${tag} in ${n} cues, click to jump` : `${tag} in this cue only`;
-    };
+    // tags: pointing at one rings the pictures that share it; a click walks to the next
+    const has = (i, tag) => (meta[i].tags || []).includes(tag);
+    const ring = (tag) => thumbs.forEach((t, i) => t.classList.toggle('is-hl', !!tag && has(i, tag)));
     $$('.tok[data-tag]', sec).forEach((b) => {
       const tag = b.dataset.tag;
-      b.addEventListener('pointerenter', () => hl(tag));
-      b.addEventListener('pointerleave', () => hl(''));
-      b.addEventListener('focus', () => hl(tag));
-      b.addEventListener('blur', () => hl(''));
+      ['pointerenter', 'focus'].forEach((ev) => b.addEventListener(ev, () => ring(tag)));
+      ['pointerleave', 'blur'].forEach((ev) => b.addEventListener(ev, () => ring('')));
       b.addEventListener('click', () => {
-        const hits = vis.filter((i) => (meta[i].tags || []).includes(tag));
+        const hits = vis.filter((i) => has(i, tag));
         if (hits.length < 2) return;
-        const after = hits.find((i) => vis.indexOf(i) > at());
-        go(vis.indexOf(after === undefined ? hits[0] : after));
-        hl('');
+        go(vis.indexOf(hits.find((i) => vis.indexOf(i) > at()) ?? hits[0]));
       });
     });
+    $$('.tok--act', sec).forEach((b) => b.addEventListener('click', () => state.actTo?.(Number(b.dataset.act))));
 
-    // filters: a year and a type; a chip that would leave nothing is switched off
-    const chips = $$('.chip', sec);
+    // filters: a year and a topic; a choice that would leave nothing is switched off
     const fits = (m, year, cat) => (year === '*' || m.years.includes(year)) && (cat === '*' || m.cat === cat);
     const apply = () => {
       vis = meta.map((m, i) => (fits(m, filt.year, filt.cat) ? i : -1)).filter((i) => i >= 0);
-      tabs.forEach((t, i) => { t.hidden = !vis.includes(i); });
+      [pieces, thumbs].forEach((els) => els.forEach((el, i) => { el.hidden = !vis.includes(i); }));
       chips.forEach((c) => {
-        const year = c.dataset.year, cat = c.dataset.cat;
-        const n = year !== undefined ? meta.filter((m) => fits(m, year, filt.cat)).length : meta.filter((m) => fits(m, filt.year, cat)).length;
-        const on = year !== undefined ? filt.year === year : filt.cat === cat;
+        const n = meta.filter((m) => fits(m, c.dataset.year, filt.cat)).length;
+        const on = filt.year === c.dataset.year;
         $('sup', c).textContent = n;
         c.setAttribute('aria-pressed', String(on));
         c.disabled = !n && !on;
       });
-      sec.style.setProperty('--n', vis.length);
-      $('#ide-total').textContent = `${pad2(vis.length)} cues`;
-      show(vis[0], { force: true });
-      if (pinned() && sec.getBoundingClientRect().top < 0) {
-        const top = sec.getBoundingClientRect().top + scrollY;
-        state.lenis ? state.lenis.scrollTo(top, { immediate: true }) : scrollTo(0, top);
+      if (topic) {
+        topic.value = filt.cat;
+        [...topic.options].forEach((o) => { o.disabled = o.value !== filt.cat && !meta.some((m) => fits(m, filt.year, o.value)); });
       }
+      sec.style.setProperty('--n', vis.length);
+      const top = sec.getBoundingClientRect().top;
+      cur = -1;
+      if (pinned() && top < 0) {
+        state.lenis?.resize();
+        if (state.lenis) state.lenis.scrollTo(top + scrollY, { immediate: true }); else scrollTo(0, top + scrollY);
+      }
+      works.scrollLeft = 0;
+      mark(vis[0]);
+      lay();
     };
-    chips.forEach((c) => c.addEventListener('click', () => {
-      if (c.dataset.year !== undefined) filt.year = c.dataset.year;
-      else filt.cat = c.dataset.cat;
-      apply();
-    }));
-    if (chips.length) apply();
-    else show(0, { force: true });
+    chips.forEach((c) => c.addEventListener('click', () => { filt.year = c.dataset.year; apply(); }));
+    topic?.addEventListener('change', () => { filt.cat = topic.value; apply(); });
 
-    const mq = matchMedia('(min-width: 64rem) and (min-height: 640px)');
-    // from elsewhere on the page (a ticket in Activities): show cue i, clearing a filter that hides it
+    // from elsewhere on the page (a ticket in Activities): walk to project i, clearing a filter that hides it
     state.cueTo = (i) => {
-      if (!vis.includes(i) && chips.length) { filt.year = '*'; filt.cat = '*'; apply(); }
+      if (!vis.includes(i)) { filt.year = '*'; filt.cat = '*'; apply(); }
       const j = vis.indexOf(i);
       if (j < 0) return;
-      const done = () => { show(i); tabs[i].focus({ preventScroll: true }); };
-      if (pinned()) {
-        const top = sec.getBoundingClientRect().top + scrollY;
-        glide(top + (sec.offsetHeight - innerHeight) * ((j + 0.5) / vis.length), done);
-      } else glide($('.ide', sec).getBoundingClientRect().top + scrollY - 90, done);
+      const done = () => thumbs[i].focus({ preventScroll: true });
+      if (pinned()) glide(yOf(j), done);
+      else { go(j); glide(hall.getBoundingClientRect().top + scrollY - 90, done); }
     };
-    $$('.tok--act', sec).forEach((b) => b.addEventListener('click', () => state.actTo?.(Number(b.dataset.act))));
 
-    // pinned, the console holds still for the whole run, so all of it has to fit the screen. A cue with
-    // a long text keeps it in its own column, which then scrolls on its own; only when even that leaves
-    // too little room does the section give up the pin and scroll like the rest of the page
-    const wrap = $('.wrap', sec);
-    const codes = panes.map((p) => $('.file__code', p));
-    const setPin = () => {
-      const want = MOTION && mq.matches && tabs.length > 1;
-      sec.style.removeProperty('--code-max');
-      sec.style.removeProperty('--tabs-max');
-      sec.classList.remove('is-scrolly');
-      list.removeAttribute('data-lenis-prevent');
-      codes.forEach((c) => c.removeAttribute('data-lenis-prevent'));
-      sec.classList.toggle('is-pinned', want);
-      if (!want) return;
-      const navH = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--nav-h')) || 64;
-      const room = innerHeight - navH - 8;
-      const over = wrap.offsetHeight - room;
-      if (over <= 0) return;
-      const max = Math.max(...codes.map((c) => c.offsetHeight)) - over - 6;
-      if (max >= 280) {
-        sec.style.setProperty('--code-max', `${Math.floor(max)}px`);
-        sec.classList.add('is-scrolly');
-        codes.forEach((c) => { if (c.scrollHeight > max + 1) c.setAttribute('data-lenis-prevent', ''); });
-      }
-      // still too tall: the stack of cues is the floor now, so it scrolls in its own column as well
-      const still = wrap.offsetHeight - room;
-      if (still > 0 && list.offsetHeight - still >= 200) {
-        sec.style.setProperty('--tabs-max', `${Math.floor(list.offsetHeight - still - 4)}px`);
-        sec.classList.add('is-scrolly');
-        list.setAttribute('data-lenis-prevent', '');
-      }
-      if (wrap.offsetHeight > room + 1) {
-        sec.style.removeProperty('--tabs-max');
-        list.removeAttribute('data-lenis-prevent');
-        sec.classList.remove('is-pinned', 'is-scrolly');
-        sec.style.removeProperty('--code-max');
-        codes.forEach((c) => c.removeAttribute('data-lenis-prevent'));
-      }
-    };
-    setPin();
-    mq.addEventListener('change', setPin);
+    // each frame takes its picture's own shape, so the whole picture shows, never cropped
+    frames.forEach((f, i) => {
+      const im = $('img', f);
+      if (!im) return;
+      const fit = () => {
+        if (!im.naturalWidth) return;
+        const r = clamp(im.naturalWidth / im.naturalHeight, 0.8, 2.4);
+        pieces[i].dataset.ar = r;
+        f.parentNode.style.setProperty('--ar', r.toFixed(4));
+        if (pinned()) { measure(); walk(); }
+      };
+      if (im.complete) fit(); else im.addEventListener('load', fit);
+    });
+    apply();
+    mq.addEventListener('change', lay);
     let rz = 0;
-    addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(setPin, 150); });
-    doc.fonts?.ready.then(setPin);
+    addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(lay, 120); });
+    doc.fonts?.ready.then(lay);
     state.onScroll.push(() => {
-      if (!pinned() || vis.length < 2) return;
+      if (!pinned()) return;
       const r = sec.getBoundingClientRect();
-      const run = sec.offsetHeight - innerHeight;
-      const p = clamp(-r.top / Math.max(1, run), 0, 0.9999);
-      show(vis[Math.floor(p * vis.length)]);
+      if (r.bottom > -200 && r.top < innerHeight + 200) walk();
     });
   }
 
@@ -1525,7 +1632,7 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
       e.target.classList.add('is-in');
       io.unobserve(e.target);
     }), { rootMargin: '0px 0px -12% 0px' });
-    $$('[data-rise], .term, .file, .credits').forEach((el) => io.observe(el));
+    $$('[data-rise], .term, .credits').forEach((el) => io.observe(el));
     $$('.term').forEach((t) => $$('.t-l', t).forEach((l, i) => l.style.setProperty('--i', i)));
     // footlights: one step per bulb, so they come up one after another
     const lights = $$('.lights');
@@ -1842,6 +1949,7 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     initClock();
     initMarquee();
     initWork();
+    initPasses();
     initExperiences();
     initAbout();
     initCircuit();
