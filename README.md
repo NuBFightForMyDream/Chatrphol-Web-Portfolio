@@ -211,7 +211,7 @@ If you forget, the site still works: it falls back to the original file, just sl
 | Curtain | Only on the first visit in a browser session. Counts the page in, then parts |
 | Theme | The switch at the top right swaps dark and light, and remembers the choice |
 | Projects | On a wide screen the section holds still and scrolling walks you down the hall, pausing at each picture. On phones, short windows and with reduced motion the same pictures hang along one wall that you swipe sideways. Filters, thumbnails, prev / next and the arrow keys (on the thumbnails) work everywhere |
-| Hallways between sections | Scrolling walks you to the doors, which open into the next section. Decoration only: hidden from screen readers, and replaced by a row of footlights with reduced motion |
+| Hallways between sections | Scrolling walks you to the doors, which open into the next section. Drawn on a single canvas so phones and tablets can keep up. Decoration only: hidden from screen readers, and replaced by a row of footlights with reduced motion |
 | Education | The circuit board behind the prompt book runs while it's on screen; a pointer lights up the traces near it |
 | Experiences | On a wide screen the section holds still and scrolling cuts from scene to scene, each cut called on a clapperboard. On phones each scene is slated as it scrolls in |
 | Activities | The type filter narrows the strip, the list, prev / next and play to that type. On a wide screen the stage follows the row you're reading, until you pick one yourself (strip, list, prev / next) or press play. The show stops when you scroll on. On phones each row shows its own photo and details |

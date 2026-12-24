@@ -100,7 +100,7 @@
   };
   function watchImage(el) {
     const fail = () => {
-      if (el.dataset.full && el.getAttribute('src') !== el.dataset.full) { el.src = el.dataset.full; return; }
+      if (el.dataset.full && el.getAttribute('src') !== el.dataset.full) { el.removeAttribute('srcset'); el.src = el.dataset.full; return; }
       el.closest('[data-media]')?.classList.add('is-empty');
       el.remove();
     };
@@ -271,22 +271,15 @@
 </section>`;
   }
 
-  /* The hall itself, painted back to front: the walls, the dark at the far end, the wall with the door */
-  // built one bay at a time: a surface the whole length of the hall is more than a graphics card will hold
-  const BAYS = Array.from({ length: 8 }, (_, k) => `<div class="hall__bay" style="--k:${k}"><i class="hall__wall hall__wall--l"></i><i class="hall__wall hall__wall--r"></i><i class="hall__floor"></i><i class="hall__ceil"></i></div>`).join('');
-  const hallShell = (sign) => `<div class="hall__room" aria-hidden="true">${BAYS}</div>
-        <i class="hall__fog" aria-hidden="true"></i>
-        <div class="hall__end" aria-hidden="true"><span class="hall__door"><i class="hall__leaf"></i><i class="hall__leaf hall__leaf--r"></i></span>${sign ? `<span class="hall__sign">${esc(sign)}</span>` : ''}</div>`;
+  /* The hall itself is drawn on a canvas (makeHall), with what the sign over its door says */
+  const hallShell = (sign) => `<canvas class="hall__room" width="0" height="0" data-sign="${esc(sign)}" aria-hidden="true"></canvas>`;
 
   /* The way from one section to the next: a stretch of hall with real photos on its walls and the next
      section's name over the door. Scrolling walks you through. Decoration, so hidden from readers. */
   const renderPass = (name, photos) => `
 <div class="lights lights--pass" aria-hidden="true"><i></i></div>
-<div class="pass" aria-hidden="true">
-  <div class="hall__view">
-        ${hallShell(name)}
-        <div class="hall__works">${photos.map((src) => `<div class="piece"><div class="piece__frame"><div class="piece__pic" data-media>${img(src, 'lg', '', 'loading="lazy"')}</div></div></div>`).join('')}</div>
-  </div>
+<div class="pass" aria-hidden="true" data-shots="${esc(JSON.stringify(photos.map((p) => ({ src: fast(p, 'sm'), full: link(p) }))))}">
+  <div class="hall__view">${hallShell(name)}</div>
 </div>`;
 
   /* Projects: a gallery hallway. Each project is a framed picture on the wall with a label beside it.
@@ -317,6 +310,11 @@
     const tag = (t) => (uses(t) > 1
       ? `<button class="tok" type="button" data-tag="${esc(t.toLowerCase())}" title="Next project with ${esc(t)}">${esc(t)}</button>`
       : `<span class="tok tok--plain">${esc(t)}</span>`);
+    // small screens take the small copy of a cover, and only once it is close
+    const sizes = (src) => {
+      const [sm, lg] = ['sm', 'lg'].map((z) => thumbOf(link(src), z));
+      return `loading="lazy"${sm ? ` srcset="${esc(encodeURI(sm))} 960w, ${esc(encodeURI(lg))} 1600w" sizes="(max-width: 900px) 300px, 820px"` : ''}`;
+    };
     const works = items.map((p, i) => {
       // the live project and its repository: a github.com link in `link` counts as the repository
       const live = p.link && !isGitHub(p.link) ? p.link : '';
@@ -333,7 +331,7 @@
       ].filter(([, v]) => v);
       return `
         <article class="piece" data-i="${i}" aria-labelledby="piece-${i}">
-          <div class="piece__frame"><div class="piece__pic" data-media>${p.image ? img(p.image, 'lg', '') : ''}<span class="piece__type" aria-hidden="true">${esc(p.title)}</span></div></div>
+          <div class="piece__frame"><div class="piece__pic" data-media>${p.image ? img(p.image, 'lg', '', sizes(p.image)) : ''}<span class="piece__type" aria-hidden="true">${esc(p.title)}</span></div></div>
           <div class="placard">
             <h3 class="placard__title" id="piece-${i}">${esc(p.title)}</h3>
             ${p.featured ? `<p class="placard__feat"><span class="feat">${STAR}${esc(L('featured', 'Featured'))}</span></p>` : ''}
@@ -921,72 +919,285 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     });
   }
 
-  const GAP = 1150;   // the walk from one picture to the next, in px (--bay in the css)
-  /* stand `cam` pictures down a hall whose end wall is at `last`: the walls repeat every two pictures,
-     so they only ever slide that far. The door opens as you come up to it, and past it the light
-     settles into the colour of the page, so the next section is simply there */
-  const moveHall = (view, cam, last) => {
-    const t = cam - last;
-    // through the door: the hall is behind you, and a door this close would be drawn many screens wide
-    view.classList.toggle('is-through', t > 0.68);
-    if (t > 0.68) return;
-    const slid = ((cam % 2) + 2) % 2;
-    const hall = $('.hall__room', view);
-    hall.style.transform = `translateZ(${(slid * GAP).toFixed(1)}px)`;
-    // a bay you have walked past is off the screen, but blown up it would still be drawn: put it away
-    [...hall.children].forEach((b, k) => { b.style.visibility = (slid - k - 0.5) * GAP > 60 ? 'hidden' : 'visible'; });
-    const end = $('.hall__end', view);
-    end.style.transform = `translate3d(-50%, -50%, ${(Math.max(-6.2, t) * GAP).toFixed(1)}px)`;
-    end.style.setProperty('--open', smooth(-1.9, -0.45, t).toFixed(3));
-    end.style.setProperty('--in', smooth(-0.3, 0.55, t).toFixed(3));
-  };
-  // the same for a picture `t` past you, `w` wide and back flat on its wall
+  const GAP = 1150;   // the walk from one picture to the next, in px
+  const EYE = 1000;   // how far you stand from the glass; the same as the perspective in the css
+  const lens = (z) => EYE / (EYE - Math.min(z, EYE - 40));
+  // a picture `t` past you, `w` wide and flat on its wall, is off the edge of the screen
   const passed = (t, w) => t * GAP - w / 2 > 60;
-  const sizeHall = (view) => {
-    const hw = Math.max(view.clientWidth * 0.52, view.clientHeight * 0.42);
-    view.style.setProperty('--hall-hw', `${hw}px`);
-    view.style.setProperty('--hall-hh', `${view.clientHeight * 0.56}px`);
-    return hw;
+  // the same colour with nothing of it left: a fade to plain `transparent` goes through grey
+  const clear = (c) => {
+    const h = c.match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);
+    const p = h ? h.slice(1).map((x) => parseInt(x, 16)) : (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3);
+    return `rgba(${p.join(',')},0)`;
+  };
+
+  /* The hall, drawn on one canvas. Everything in it runs straight at you or straight across, so it is
+     all plain four-sided shapes, and one canvas costs a phone a few MB where the same hall built out
+     of 3D elements cost it close to a GB. `cam` is where you stand and `last` where the end wall is,
+     both counted in pictures. The doors open as you come up to them, and past them the light settles
+     into the colour of the page, so the next section is simply there. */
+  const makeHall = (view) => {
+    const cv = $('.hall__room', view);
+    const ctx = cv.getContext('2d', { alpha: false });
+    const sign = cv.dataset.sign;
+    const fine = matchMedia('(pointer: fine)').matches;
+    let W = 0, H = 0, hw = 0, hh = 0, k = 1, C = null, seen = null, boxes = [];
+
+    const quad = (fill, ...p) => {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      ctx.fill();
+    };
+    const at = (x, y, z) => { const s = lens(z); return [W / 2 + x * s, H / 2 + y * s]; };
+    const onWall = (fill, x, z1, z2, y1, y2) => quad(fill, at(x, y1, z1), at(x, y1, z2), at(x, y2, z2), at(x, y2, z1));
+    const onFlat = (fill, y, z1, z2, x1, x2) => quad(fill, at(x1, y, z1), at(x2, y, z1), at(x2, y, z2), at(x1, y, z2));
+    const blob = (x, y, rx, ry, stops, from = -1, to = 1) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(rx, ry);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      stops.forEach(([o, c]) => g.addColorStop(o, c));
+      ctx.fillStyle = g;
+      ctx.fillRect(from, -1, to - from, 2);
+      ctx.restore();
+    };
+
+    // a picture is asked for once, and kept only as big as it is ever drawn
+    const fetchPic = (p) => {
+      if (p.asked || !p.src) return;
+      p.asked = true;
+      const im = new Image();
+      im.onload = () => {
+        const s = Math.min(1, (fine ? 900 : 560) / im.naturalWidth);
+        const c = doc.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * s);
+        c.height = Math.round(im.naturalHeight * s);
+        const x = c.getContext('2d');
+        x.imageSmoothingQuality = 'high';
+        x.drawImage(im, 0, 0, c.width, c.height);
+        p.pic = c;
+        again();
+      };
+      im.onerror = () => { const f = p.full; p.full = ''; if (f) im.src = f; };
+      im.src = p.src;
+    };
+
+    const PAD = 9;
+    const hang = (p, j, t) => {
+      const side = j % 2 ? 1 : -1;
+      const x = side * (hw - 10);
+      const z = t * GAP;
+      const h = (p.w - PAD * 2) / p.ar + PAD * 2;
+      const [z1, z2, y] = [z + p.w / 2, z - p.w / 2, h / 2];
+      const [i1, i2, iy] = [z1 - PAD, z2 + PAD, y - PAD];
+      onWall('rgba(0,0,0,0.2)', x, z1 + 8, z2 - 8, -y + 4, y + 20);
+      onWall(C['surface-2'], x, i1, i2, -iy, iy);
+      if (p.pic) {
+        // walls run away from you, so every upright line in a picture stays upright: draw it in slivers
+        const a = at(x, 0, i1)[0], b = at(x, 0, i2)[0];
+        const from = Math.max(0, Math.min(a, b)), to = Math.min(W, Math.max(a, b));
+        const step = (fine ? 2 : 3) / k;
+        const { width: pw, height: ph } = p.pic;
+        const along = (sx) => { const zz = EYE - (EYE * Math.abs(x)) / Math.max(1, Math.abs(sx - W / 2)); const u = clamp((i1 - zz) / (i1 - i2), 0, 1); return side < 0 ? u : 1 - u; };
+        ctx.imageSmoothingQuality = 'medium';
+        for (let sx = from; sx < to; sx += step) {
+          const u1 = along(sx), u2 = along(Math.min(to, sx + step));
+          const s = Math.abs(sx + step / 2 - W / 2) / Math.abs(x);
+          const px = Math.min(pw - 1, u1 * pw);
+          ctx.drawImage(p.pic, px, 0, clamp((u2 - u1) * pw, 0.5, pw - px), ph, sx, H / 2 - iy * s, step + 0.4, iy * 2 * s);
+        }
+      }
+      ctx.fillStyle = C.frame;
+      ctx.beginPath();
+      [[z1, z2, y], [i1, i2, iy]].forEach(([n, f, v]) => {
+        [at(x, -v, n), at(x, -v, f), at(x, v, f), at(x, v, n)].forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+        ctx.closePath();
+      });
+      ctx.fill('evenodd');
+      ctx.strokeStyle = C['frame-edge'];
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      if (p.dark > 0.01) onWall(`rgba(0,0,0,${p.dark.toFixed(3)})`, x, z1, z2, -y, y);
+      const xs = [at(x, 0, z1)[0], at(x, 0, z2)[0]];
+      const s = lens(z);
+      boxes.push({ j, l: Math.min(...xs), r: Math.max(...xs), t: H / 2 - y * s, b: H / 2 + y * s });
+    };
+
+    const endWall = (t, ze) => {
+      const s = lens(ze);
+      const [l, top] = at(-hw, -hh, ze);
+      ctx.fillStyle = C['hall-far'];
+      ctx.fillRect(l - 1, top - 1, hw * 2 * s + 2, hh * 2 * s + 2);
+      const dw = Math.min(0.68 * hw, 0.95 * hh);
+      const dh = 1.48 * hh;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(l, top, hw * 2 * s, hh * 2 * s);
+      ctx.clip();
+      const [gx, gy] = at(0, hh - dh / 2, ze);
+      blob(gx, gy, (dw / 2 + 190) * s, (dh / 2 + 190) * s, [[0, C['hall-pool']], [0.45, C['hall-pool']], [1, clear(C['hall-pool'])]]);
+      ctx.restore();
+      const rect = (fill, x1, y1, x2, y2) => { const a = at(x1, y1, ze), b = at(x2, y2, ze); ctx.fillStyle = fill; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); };
+      rect(C.frame, -dw / 2 - 14, hh - dh - 14, dw / 2 + 14, hh);
+      const g = ctx.createLinearGradient(0, at(0, hh - dh, ze)[1], 0, at(0, hh, ze)[1]);
+      g.addColorStop(0, C['door-top']);
+      g.addColorStop(1, C.door);
+      rect(g, -dw / 2, hh - dh, dw / 2, hh);
+      ctx.globalAlpha = smooth(-0.3, 0.55, t);
+      rect(C.bg, -dw / 2, hh - dh, dw / 2, hh);
+      ctx.globalAlpha = 1;
+      // two velvet doors that swing towards you as you come up
+      const turned = smooth(-1.9, -0.45, t) * 104 * (Math.PI / 180);
+      [-1, 1].forEach((d) => {
+        const on = (q, y) => at(d * (dw / 2 - Math.cos(turned) * q * dw / 2), hh - dh + y * dh, ze + Math.sin(turned) * q * dw / 2);
+        const leaf = (fill, q1, q2, y1, y2) => quad(fill, on(q1, y1), on(q2, y1), on(q2, y2), on(q1, y2));
+        leaf(C['velvet-d'], 0, 1, 0, 1);
+        leaf(C.velvet, 0.15, 0.85, 0.06, 0.94);
+        const [kx, ky] = on(0.9, 0.54);
+        const r = 9 * lens(ze + Math.sin(turned) * 0.45 * dw);
+        ctx.fillStyle = C['carpet-edge'];
+        ctx.beginPath();
+        ctx.ellipse(kx, ky, Math.max(0.5, r * Math.abs(Math.cos(turned))), r, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      const px = 44 * s;
+      if (sign && px > 4) {
+        ctx.fillStyle = C.text;
+        ctx.font = `400 ${px.toFixed(2)}px ${C.font}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const [sx, sy] = at(0, -hh * 0.82 + 26, ze);
+        ctx.fillText(sign, sx, sy, W * 0.94);
+      }
+    };
+
+    const draw = (cam, last, pics) => {
+      seen = [cam, last, pics];
+      const t = cam - last;
+      // through the door: the hall is behind you
+      view.classList.toggle('is-through', t > 0.68);
+      if (t > 0.68 || !W) return;
+      const [cw, ch] = [Math.round(W * k), Math.round(H * k)];
+      if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+      if (!C) {
+        C = { font: getComputedStyle(doc.body).fontFamily };
+        ['hall-wall', 'hall-pier', 'hall-skirt', 'hall-floor', 'hall-seam', 'hall-ceil', 'hall-lamp', 'hall-pool', 'hall-far', 'carpet', 'carpet-edge', 'frame', 'frame-edge', 'surface-2', 'door-top', 'door', 'velvet', 'velvet-d', 'text', 'bg'].forEach((v) => { C[v] = colour(`--${v}`); });
+      }
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      const near = EYE - 40;
+      const ze = Math.max(-6.2, t) * GAP;
+      const first = Math.floor(cam) - 1;
+      const end = Math.min(Math.ceil(last), first + 9);
+      const zOf = (u) => (cam - u) * GAP;
+
+      onFlat(C['hall-ceil'], -hh, near, ze, -hw, hw);
+      onFlat(C['hall-floor'], hh, near, ze, -hw, hw);
+      for (let u = first; u <= end; u += 0.25) {
+        const z = zOf(u);
+        if (z < near && z > Math.max(ze, -3400)) onFlat(C['hall-seam'], hh, z, z - 3, -hw, hw);
+      }
+      onFlat(C['carpet-edge'], hh, near, ze, -0.46 * hw, 0.46 * hw);
+      onFlat(C.carpet, hh, near, ze, -0.44 * hw, 0.44 * hw);
+      [-1, 1].forEach((side) => {
+        const x = side * hw;
+        onWall(C['hall-wall'], x, near, ze, -hh, hh);
+        ctx.save();
+        ctx.beginPath();
+        [at(x, -hh, near), at(x, -hh, ze), at(x, hh, ze), at(x, hh, near)].forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+        ctx.clip();
+        for (let j = first; j <= end; j++) {
+          // pictures hang on alternate walls, each under its own light
+          const z = zOf(j);
+          if ((j & 1 ? 1 : -1) !== side || z > EYE - 100 || z < ze - GAP) continue;
+          const c = at(x, -0.32 * hh, z);
+          const ry = 1.24 * hh * lens(z);
+          const stops = [[0, C['hall-pool']], [1, clear(C['hall-pool'])]];
+          const rn = Math.abs(at(x, 0, z + GAP / 2)[0] - c[0]);
+          const rf = Math.abs(at(x, 0, z - GAP / 2)[0] - c[0]);
+          blob(c[0], c[1], side < 0 ? rn : rf, ry, stops, -1, 0);
+          blob(c[0], c[1], side < 0 ? rf : rn, ry, stops, 0, 1);
+        }
+        ctx.restore();
+        for (let j = first; j <= end; j++) {
+          const z = zOf(j + 0.5);
+          if (z - 35 < near && z - 35 > ze) onWall(C['hall-pier'], x, z + 35, z - 35, -hh, hh);
+        }
+        onWall(C['hall-skirt'], x, near, ze, hh - 34, hh);
+      });
+      for (let j = first; j <= end; j++) {
+        const z = zOf(j);
+        const [a, b] = [z + 0.12 * GAP, Math.max(ze, z - 0.12 * GAP)];
+        if (b < near && a > ze) onFlat(C['hall-lamp'], -hh, a, b, -0.13 * hw, 0.13 * hw);
+      }
+      blob(W / 2, H / 2, hw, hh, [[0, C['hall-far']], [0.17, C['hall-far']], [0.62, clear(C['hall-far'])], [1, clear(C['hall-far'])]]);
+      endWall(t, ze);
+      boxes = [];
+      for (let j = pics.length - 1; j >= 0; j--) {
+        const p = pics[j];
+        const d = cam - j;
+        if (d < -7 || passed(d, p.w)) continue;
+        fetchPic(p);
+        if (!p.off) hang(p, j, d);
+      }
+    };
+    let q = 0;
+    const again = () => { if (!q && seen && cv.width) q = requestAnimationFrame(() => { q = 0; if (cv.width && seen) draw(...seen); }); };
+    addEventListener('themechange', () => { C = null; again(); });
+    doc.fonts?.ready.then(again);
+    return {
+      draw,
+      fetchPic,
+      size() {
+        W = view.clientWidth;
+        H = view.clientHeight;
+        hw = Math.max(W * 0.52, H * 0.42);
+        hh = H * 0.56;
+        // sharp, within what a phone or tablet can redraw every frame
+        k = Math.min(devicePixelRatio || 1, 2, Math.sqrt((fine ? 5e6 : 2.4e6) / Math.max(1, W * H)));
+        return hw;
+      },
+      // off the screen the canvas is handed back
+      rest() { if (cv.width > 1) { cv.width = 1; cv.height = 1; cv.width = 0; } },
+      pick: (x, y) => boxes.reduceRight((hit, b) => (hit < 0 && x >= b.l && x <= b.r && y >= b.t && y <= b.b ? b.j : hit), -1),
+    };
   };
 
   function initPasses() {
     if (!MOTION) return;
     $$('.pass').forEach((pass) => {
       const view = $('.hall__view', pass);
-      const frames = $$('.piece__frame', pass);
-      const last = Math.max(2, frames.length) - 0.4;
-      let hw = 0;
-      let wide = 0;
-      const size = () => {
-        hw = sizeHall(view);
-        wide = Math.min(520, view.clientHeight * 0.62);
-        frames.forEach((f) => { f.style.width = `${wide}px`; });
-      };
+      const hall = makeHall(view);
+      const pics = JSON.parse(pass.dataset.shots || '[]').map((s) => ({ ...s, ar: 1.5, w: 0, dark: 0 }));
+      const last = Math.max(2, pics.length) - 0.4;
+      const size = () => { hall.size(); };
       size();
-      frames.forEach((f) => { const im = $('img', f); im?.addEventListener('load', () => f.parentNode.style.setProperty('--ar', clamp(im.naturalWidth / im.naturalHeight, 0.8, 1.9).toFixed(3))); });
-      const step = () => {
+      let was = null;
+      const step = (force) => {
         const r = pass.getBoundingClientRect();
-        const H = view.clientHeight;
+        // the photos are on their way before you get here
+        if (r.top < innerHeight * 2.5 && r.bottom > -innerHeight) pics.forEach(hall.fetchPic);
         const on = r.bottom > 0 && r.top < innerHeight;
-        pass.classList.toggle('is-live', on);
-        if (!on) return;
+        if (!on) { if (was !== null) { was = null; hall.rest(); } return; }
+        const H = view.clientHeight;
         // the walk starts as the hall rises into view and is over before the next section comes up
         const lead = H * 0.5;
         const run = r.height - H * 1.6;
         const cam = -0.4 + (last + 1.12) * clamp((lead - r.top) / (run + lead), 0, 1);
-        moveHall(view, cam, last);
-        frames.forEach((f, j) => {
-          const t = cam - j;
-          const side = j % 2 ? 1 : -1;
-          f.style.visibility = passed(t, wide) ? 'hidden' : 'visible';
-          f.style.transform = `translate(-50%, -50%) translate3d(${(side * (hw - 10)).toFixed(1)}px, 0, ${(t * GAP).toFixed(1)}px) rotateY(${-side * 90}deg)`;
-          f.style.setProperty('--dark', clamp(-t * 0.16, 0, 0.7).toFixed(3));
+        if (cam === was && force !== true) return;
+        was = cam;
+        pics.forEach((p, j) => {
+          if (p.pic) p.ar = clamp(p.pic.width / p.pic.height, 0.7, 2.4);
+          p.w = Math.min(520, H * 0.62, H * 0.56 * p.ar);
+          p.dark = clamp((j - cam) * 0.16, 0, 0.7);
         });
+        hall.draw(cam, last, pics);
       };
       state.onScroll.push(step);
       let w = innerWidth;
       // phones resize when their address bar hides; only a new width is a new hall
-      addEventListener('resize', () => { if (innerWidth !== w || mqFine.matches) { w = innerWidth; size(); step(); } });
+      addEventListener('resize', () => { if (innerWidth !== w || mqFine.matches) { w = innerWidth; size(); step(true); } });
     });
   }
 
@@ -999,8 +1210,8 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     if (!sec) return;
     const hall = $('.hall', sec);
     const view = $('.hall__view', sec);
-    const room = $('.hall__room', sec);
-    const end = $('.hall__end', sec);
+    const room = makeHall(view);
+    const canvas = $('.hall__room', sec);
     const works = $('.hall__works', sec);
     const pieces = $$('.piece', sec);
     const frames = pieces.map((p) => $('.piece__frame', p));
@@ -1018,6 +1229,8 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     let vis = pieces.map((_, i) => i);
     let cur = -1;
     let geo = null;
+    // on the walls the pictures are part of the drawing; each becomes a real element as it turns to you
+    const pics = pieces.map((p) => { const im = $('.piece__pic img', p); const full = im ? im.dataset.full || im.getAttribute('src') : ''; return { src: full && fast(full, 'sm'), full, ar: 16 / 9, w: 0, dark: 0, off: false }; });
     const pinned = () => sec.classList.contains('is-pinned');
     const at = () => Math.max(0, vis.indexOf(cur));
 
@@ -1035,25 +1248,34 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     /* the hall */
     const draw = (cam) => {
       const { hw } = geo;
-      moveHall(view, cam, vis.length + 0.1);
       vis.forEach((i, j) => {
         const t = cam - j;
         const side = j % 2 ? 1 : -1;
         const f = 1 - smooth(0.1, t > 0 ? 0.42 : 0.62, Math.abs(t));
         const g = geo.at[i];
-        // turning, its far edge must clear the wall
-        const clear = hw - 10 - Math.sin(f * Math.PI / 2) * g.w / 2;
-        const x = side * Math.min(clear, (hw - 10) * (1 - f) + Math.abs(g.x) * f);
-        const near = !(t > 0.42 && passed(t, g.w)) && t > -6;
-        frames[i].style.visibility = near ? 'visible' : 'hidden';
-        frames[i].style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0, ${(t * GAP).toFixed(1)}px) rotateY(${(-side * 90 * (1 - f)).toFixed(2)}deg)`;
         // unlit until it turns to you, and dimmer the further off it hangs
-        frames[i].style.setProperty('--dark', ((1 - f) * clamp(0.16 - t * 0.13, 0.16, 0.8)).toFixed(3));
-        const o = 1 - smooth(0.08, 0.24, Math.abs(t));
-        labels[i].style.opacity = o.toFixed(3);
-        labels[i].style.visibility = o > 0.02 ? 'visible' : 'hidden';
+        const dark = (1 - f) * clamp(0.16 - t * 0.13, 0.16, 0.8);
+        const up = f > 0;
+        Object.assign(pics[i], { w: g.w, ar: g.ar, dark, off: up });
+        if (frames[i].dataset.up !== String(up)) { frames[i].dataset.up = String(up); frames[i].style.visibility = up ? 'visible' : 'hidden'; }
+        if (up) {
+          // turning, its far edge must clear the wall
+          const room4 = hw - 10 - Math.sin(f * Math.PI / 2) * g.w / 2;
+          const x = side * Math.min(room4, (hw - 10) * (1 - f) + Math.abs(g.x) * f);
+          frames[i].style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0, ${(t * GAP).toFixed(1)}px) rotateY(${(-side * 90 * (1 - f)).toFixed(2)}deg)`;
+          frames[i].style.setProperty('--dark', dark.toFixed(3));
+        }
+        const o = (1 - smooth(0.08, 0.24, Math.abs(t))).toFixed(3);
+        if (labels[i].dataset.o !== o) {
+          labels[i].dataset.o = o;
+          labels[i].style.opacity = o;
+          labels[i].style.visibility = o > 0.02 ? 'visible' : 'hidden';
+        }
       });
+      room.draw(cam, vis.length + 0.1, vis.map((i) => pics[i]));
     };
+    canvas.addEventListener('click', (e) => { const j = room.pick(e.offsetX, e.offsetY); if (j >= 0) go(j); });
+    canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') canvas.style.cursor = room.pick(e.offsetX, e.offsetY) >= 0 ? 'pointer' : ''; });
     const walk = () => {
       const run = Math.max(1, sec.offsetHeight - innerHeight);
       const p = clamp(-sec.getBoundingClientRect().top / run, 0, 1);
@@ -1074,7 +1296,7 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
       const room4 = H - 36;
       sec.style.setProperty('--label-w', `${lw}px`);
       sec.style.setProperty('--label-max', `${room4}px`);
-      const hw = sizeHall(view);
+      const hw = room.size();
       geo = { hw, at: pieces.map((p, i) => {
         const ar = Number(p.dataset.ar) || 16 / 9;
         const w = Math.min(content - lw - gap, (room4 - 20) * ar, 820);
@@ -1084,7 +1306,7 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
         labels[i].style.left = `${Math.round(W / 2 + (side < 0 ? total / 2 - lw : -total / 2))}px`;
         labels[i].style.top = `${Math.round((H - labels[i].offsetHeight) / 2)}px`;
         labels[i].toggleAttribute('data-lenis-prevent', labels[i].scrollHeight > labels[i].clientHeight + 1);
-        return { x: side * (total / 2 - w / 2), w };
+        return { x: side * (total / 2 - w / 2), w, ar };
       }) };
     };
     const lay = () => {
@@ -1092,7 +1314,8 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
       sec.classList.toggle('is-pinned', want);
       if (want) { measure(); walk(); return; }
       geo = null;
-      [room, end, ...frames, ...labels].forEach((el) => el.removeAttribute('style'));
+      room.rest();
+      [...frames, ...labels].forEach((el) => { el.removeAttribute('style'); delete el.dataset.up; delete el.dataset.o; });
       labels.forEach((l) => l.removeAttribute('data-lenis-prevent'));
     };
 
@@ -1210,7 +1433,7 @@ ${lines.map((l) => `<span class="t-l">${l}</span>`).join('\n')}<span class="t-l"
     state.onScroll.push(() => {
       if (!pinned()) return;
       const r = sec.getBoundingClientRect();
-      if (r.bottom > -200 && r.top < innerHeight + 200) walk();
+      if (r.bottom > 0 && r.top < innerHeight) walk(); else room.rest();
     });
   }
 

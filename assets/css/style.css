@@ -361,7 +361,7 @@ html:not(.motion) .sign__pause { display: none; }
 /* the hall and what hangs in it */
 .hall { position: relative; background: var(--hall-far); border-block: 1px solid var(--line); }
 .hall__view { position: relative; }
-.hall__room, .hall__fog, .hall__end { display: none; }
+.hall__room { display: none; }
 .piece__frame { position: relative; padding: 9px; background: var(--frame); box-shadow: inset 0 0 0 1px var(--frame-edge), inset 0 0 0 8px var(--frame), inset 0 0 0 9px var(--frame-edge), 0 18px 40px -14px var(--hall-shadow); }
 .piece__pic { position: relative; display: grid; place-items: center; aspect-ratio: var(--ar, 16 / 9); overflow: hidden; background: var(--surface-2); }
 .piece__pic img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
@@ -428,51 +428,14 @@ html:not(.motion) .sign__pause { display: none; }
 .work.is-pinned .head .cue-label { margin-bottom: 8px; }
 .work.is-pinned .h2 { font-size: clamp(36px, 4.2vw, 60px); }
 .work.is-pinned .hall { flex: 1; min-height: 0; display: flex; flex-direction: column; border-bottom: 0; }
-:is(.work.is-pinned, .pass) .hall__view { flex: 1; min-height: 0; overflow: hidden; perspective: 1000px; background: var(--hall-far); }
-:is(.work.is-pinned, .pass) .hall__works, :is(.work.is-pinned, .pass) .piece, :is(.work.is-pinned, .pass) .hall__room { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
-:is(.work.is-pinned, .pass) .hall__view { --hw: var(--hall-hw); --hh: var(--hall-hh); }
-:is(.work.is-pinned, .pass) .hall__room { display: block; --bay: 1150px; }
-.hall__bay { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--k) * var(--bay) * -1)); }
-:is(.work.is-pinned, .pass) .hall__room i { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
-/* one bay, half a step either side of its picture. Surfaces run 1px long so no seam shows between bays */
-.hall__wall { width: calc(var(--bay) + 1px); height: calc(var(--hh) * 2); }
-.hall__wall--l { transform: translate3d(calc(var(--hw) * -1), calc(var(--hh) * -1), calc(var(--bay) / 2)) rotateY(90deg); }
-.hall__wall--r { transform: translate3d(var(--hw), calc(var(--hh) * -1), calc(var(--bay) / 2)) rotateY(90deg); }
-.hall__wall {
-  --pool: transparent;
-  background:
-    linear-gradient(180deg, transparent calc(100% - 34px), var(--hall-skirt) 0),
-    linear-gradient(90deg, var(--hall-pier) 0 35px, transparent 0 calc(100% - 35px), var(--hall-pier) 0),
-    radial-gradient(50% 62% at 50% 34%, var(--pool), transparent 100%),
-    var(--hall-wall);
-}
-/* pictures hang on alternate walls, each under its own light */
-.hall__bay:nth-child(odd) .hall__wall--l, .hall__bay:nth-child(even) .hall__wall--r { --pool: var(--hall-pool); }
-.hall__floor, .hall__ceil { width: calc(var(--hw) * 2); height: calc(var(--bay) + 1px); }
-.hall__floor {
-  transform: translate3d(calc(var(--hw) * -1), var(--hh), calc(var(--bay) / 2)) rotateX(-90deg);
-  background:
-    linear-gradient(90deg, transparent 27%, var(--carpet-edge) 0 28%, var(--carpet) 0 72%, var(--carpet-edge) 0 73%, transparent 0),
-    repeating-linear-gradient(180deg, var(--hall-seam) 0 3px, transparent 3px 287.5px),
-    var(--hall-floor);
-}
-.hall__ceil {
-  transform: translate3d(calc(var(--hw) * -1), calc(var(--hh) * -1), calc(var(--bay) / 2)) rotateX(-90deg);
-  background: linear-gradient(var(--hall-lamp), var(--hall-lamp)) 50% 50% / 13% 24% no-repeat, var(--hall-ceil);
-}
-/* the dark at the far end */
-:is(.work.is-pinned, .pass) .hall__fog { position: absolute; left: calc(50% - var(--hw)); top: calc(50% - var(--hh)); display: block; width: calc(var(--hw) * 2); height: calc(var(--hh) * 2); background: radial-gradient(closest-side, var(--hall-far) 17%, transparent 62%); pointer-events: none; }
-:is(.work.is-pinned, .pass) .hall__end { position: absolute; left: 50%; top: 50%; display: block; width: calc(var(--hw) * 2 + 8px); height: calc(var(--hh) * 2 + 8px); background: var(--hall-far); transform-style: preserve-3d; }
-.hall__door { position: absolute; left: 50%; bottom: 0; width: min(34%, calc(var(--hh) * 0.95)); height: 74%; margin-left: calc(min(34%, calc(var(--hh) * 0.95)) / -2); background: linear-gradient(180deg, var(--door-top), var(--door)); box-shadow: 0 0 0 14px var(--frame), 0 0 160px 30px var(--hall-pool); transform-style: preserve-3d; }
-.hall__door::after { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: var(--in, 0); }
-/* two velvet doors that swing towards you as you come up */
-.hall__leaf { position: absolute; left: 0; top: 0; width: 50%; height: 100%; transform-origin: 0 50%; transform: translateZ(1px) rotateY(calc(var(--open, 0) * -104deg)); background: radial-gradient(circle at 88% 54%, var(--carpet-edge) 0 9px, transparent 10px), linear-gradient(var(--velvet), var(--velvet)) 50% 50% / 70% 88% no-repeat, var(--velvet-d); }
-.hall__leaf--r { left: 50%; transform-origin: 100% 50%; transform: translateZ(1px) rotateY(calc(var(--open, 0) * 104deg)); background: radial-gradient(circle at 12% 54%, var(--carpet-edge) 0 9px, transparent 10px), linear-gradient(var(--velvet), var(--velvet)) 50% 50% / 70% 88% no-repeat, var(--velvet-d); }
-.hall__sign { position: absolute; left: 0; right: 0; top: 9%; text-align: center; color: var(--text); font-size: 44px; line-height: 1.2; }
+.work.is-pinned .hall__view { flex: 1; min-height: 0; overflow: hidden; perspective: 1000px; background: var(--hall-far); }
+.work.is-pinned .hall__works, .work.is-pinned .piece { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+/* the hall is a drawing (makeHall in main.js); the --hall colours above are its paints */
+.work.is-pinned .hall__room, .pass .hall__room { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .work.is-pinned .piece[hidden] { display: none; }
-:is(.work.is-pinned, .pass) .piece__frame { position: absolute; left: 50%; top: 50%; pointer-events: auto; cursor: pointer; }
+.work.is-pinned .piece__frame { position: absolute; left: 50%; top: 50%; pointer-events: auto; cursor: pointer; }
 /* its own light comes up as it turns to face you */
-:is(.work.is-pinned, .pass) .piece__pic::after { content: ''; position: absolute; inset: 0; z-index: 2; background: #000; opacity: var(--dark, 0); pointer-events: none; }
+.work.is-pinned .piece__pic::after { content: ''; position: absolute; inset: 0; z-index: 2; background: #000; opacity: var(--dark, 0); will-change: opacity; pointer-events: none; }
 .work.is-pinned .placard { position: absolute; width: var(--label-w); max-height: var(--label-max); transform: translateZ(0); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; pointer-events: auto; }
 .work.is-pinned .placard[data-lenis-prevent] { overscroll-behavior: auto; }
 @media (max-height: 860px) {
@@ -485,15 +448,14 @@ html:not(.motion) .sign__pause { display: none; }
   .work.is-pinned .hall__desk { padding-block: 7px; }
 }
 
-:is(.work.is-pinned, .pass) .hall__view.is-through { background: var(--bg); }
-:is(.work.is-pinned, .pass) .is-through :is(.hall__room, .hall__fog, .hall__end) { display: none; }
+.work.is-pinned .hall__view.is-through, .pass .hall__view.is-through { background: var(--bg); }
+.hall__view.is-through .hall__room { visibility: hidden; }
 
 /* the walk between two sections. The last screen of it is plain page colour, so the next section is
    pulled up over it rather than leaving a blank screen */
 .pass, .motion .lights--pass { display: none; }
 .motion .pass { display: block; height: 270vh; margin-bottom: -78vh; }
-.pass .hall__view { position: sticky; top: 0; height: 100vh; }
-.pass:not(.is-live) .hall__view > * { display: none; }
+.pass .hall__view { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--hall-far); }
 .pass + * { position: relative; z-index: 1; }
 
 /* the small round-cornered buttons under the Activities stage */
