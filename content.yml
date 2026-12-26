@@ -380,7 +380,10 @@ activities:
       category: Competitions
       team: In progress
       year: Nov 2026 - Present
-      description: In progress
+      description: |
+        - Implement Full-Stack Website for Selection Round Prototype to help farmers with unfair legal disputes
+        - Tech Stack: Front-End (Next.js), Back-End (FastAPI), Database (PostgreSQL), AI (Sonnet 5.5)
+        - Design Graphics for Pitch Deck Slides and implement Law & Business Feasibility
       image: "images/activities/cu_legaltech.jpg"
       link: "https://canva.link/f8mlsy0u2abw0vu"
       tags: [Junior , Law , Prototype]
@@ -389,7 +392,12 @@ activities:
       category: Competitions
       team: In progress
       year: Nov 2026 - Present
-      description: In progress
+      description: |
+        Create End-to-End Credit-Risk Modeling Workflow to predict loan customer behaviors & insights
+        - Clean data, visualize data with EDA techniques and understand business insights
+        - Feature engineering on financial features, e.g. Debt/Loan-to-Income, ECL, Probability of Default
+        - Build credit scoring model (Scorecard, Weight of Evidence & Information Value), estimate LGD and EAD, and backtest expected credit losses on 2015 loans
+        - Simulate cutoffs, analyze portfolio concentration, and stress-test losses, then visualize with Streamlit
       image: "images/activities/aihack_2025.png"
       tags: [Junior , Data Science , Machine Learning]
 
@@ -397,7 +405,10 @@ activities:
       category: Competitions
       team: In progress
       year: Oct 2026 - Present
-      description: In progress
+      description: |
+        A Data Science & Machine Learning course, with project work on Home Credit Default Risk.
+        - Developed a Credit Scoring Model (AUC 0.74) with illustrative IFRS 9 ECL
+        - Developed a Customer Churn Model (AUC 0.69)
       image: "images/activities/gci_ds_ml.jpeg"
       tags: [Junior , Data Science , Machine Learning]
 
@@ -463,7 +474,7 @@ experiences:
       year: Nov 2026 - Present
       description: Develop AI-powered applications and data pipelines for club projects. Integrate AI models, analyze data, and collaborate with the team to deploy and evaluate AI solutions.
       image: "images/experiences/cu_blockchain.jpg"
-      tags: [Junior, AI , Data Science , Machine Learning]
+      tags: [Junior, AI , Web Development , Blockchain Technology]
 
     - title: Intania Stage Play Club Member
       category: Clubs
